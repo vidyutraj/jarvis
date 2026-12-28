@@ -25,8 +25,8 @@ Built as a feature of Jarvis rather than a separate app, at the owner's request.
 | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
 | Sandbox keys in `.dev.vars`, added by the owner (GUIDE-021)   | verified: Sandbox requests succeed                                                                |
 | Production secrets set with `wrangler secret put`             | reported_done: production connections work                                                        |
-| Production access, with Transactions enabled                  | verified in the Plaid dashboard, 2026-11-01                                                       |
-| Company profile, latest Plaid MSA and Link customization | cannot_verify through the tools. Inferred done, because the owner's banks connect in production. If a bank is ever missing from Link without an error, check here first (OAUTH-008, PITFALL-002) |
+| Production access, with Transactions enabled                  | verified in the Plaid dashboard, 2026-12-27                                                       |
+| Company profile, latest Plaid MSA and Link customization | verified 2026-12-27: the default customization exists, and production connections that need the MSA work. If a bank is ever missing from Link without an error, check here first (OAUTH-008, PITFALL-002) |
 | Bank sign-in through Hosted Link                              | reported_done by the owner                                                                        |
 | Redirect URI                                                  | not_applicable: Hosted Link handles the OAuth redirect, tested with Platypus OAuth Bank           |
 | Dashboard webhooks                                            | not_applicable: the webhook URL is set on each Link token (TASK-003)                              |
@@ -49,10 +49,11 @@ This integration is maintained with the Plaid MCP, and this file is its durable 
 
 ## Latest acceptance result
 
-Round 3 (2026-11-02): 176 of 176 unit tests and 6 of 6 Sandbox tests passed.
+Round 4 (2026-12-27, code cleanup with no behaviour change): **pass** on all 15 checks. 178 of 178 unit tests and 6 of 6 Sandbox tests passed on the final, formatted code.
 
-- First persona (`user_transactions_dynamic`): 311 transactions, all with raw bank text and subcategories. 97 had counterparties and 22 had a location. All 7 accounts had balances.
-- Second persona (`user_good`, round 2): 16 transactions in 9 categories.
+- First persona (`user_transactions_dynamic`): 316 transactions in 15 categories, all with raw bank text and subcategories. All 7 accounts had balances. "Spending for December 2026: $8,454 total."
+- Second persona (`user_good`): 16 transactions in 9 categories. "Spending for December 2026: $1,696 total."
+- Not applicable: the redirect URI check, because Hosted Link handles the bank's OAuth step.
 
 ## How to test
 

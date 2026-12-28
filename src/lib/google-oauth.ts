@@ -10,11 +10,11 @@ export const GOOGLE_CALENDAR_SCOPES = [
 	"https://www.googleapis.com/auth/calendar.events",
 ] as const;
 
-export const GOOGLE_SCOPES = ["openid", "email", ...GOOGLE_CALENDAR_SCOPES] as const;
+const GOOGLE_SCOPES = ["openid", "email", ...GOOGLE_CALENDAR_SCOPES] as const;
 
 type GoogleEnv = Pick<Env, "GOOGLE_CLIENT_ID" | "GOOGLE_CLIENT_SECRET">;
 
-export interface GoogleTokens {
+interface GoogleTokens {
 	accessToken: string;
 	/** Google only returns this on the first exchange (and rarely on refresh). */
 	refreshToken?: string;
@@ -23,20 +23,20 @@ export interface GoogleTokens {
 	scopes: string[];
 }
 
-export type GoogleTokenResult =
+type GoogleTokenResult =
 	| { ok: true; tokens: GoogleTokens }
 	/** invalid_grant: the refresh token or code is dead for good (revoked, expired, reused). */
 	| { ok: false; reason: "invalid_grant" | "rejected" | "unreachable" };
 
-export interface GoogleUser {
+interface GoogleUser {
 	sub: string;
 	email: string;
 	emailVerified: boolean;
 }
 
-export type GoogleUserResult = { ok: true; user: GoogleUser } | { ok: false };
+type GoogleUserResult = { ok: true; user: GoogleUser } | { ok: false };
 
-export interface GoogleAuthorizeParams {
+interface GoogleAuthorizeParams {
 	clientId: string;
 	redirectUri: string;
 	state: string;

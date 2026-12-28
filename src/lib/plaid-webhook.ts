@@ -10,7 +10,7 @@ import { getWebhookVerificationKey, type PlaidWebhookKey } from "./plaid";
 
 const MAX_AGE_SECONDS = 5 * 60;
 
-export type WebhookVerification =
+type WebhookVerification =
 	| { ok: true }
 	| { ok: false; reason: "missing_header" | "bad_token" | "unknown_key" | "key_unavailable" | "body_mismatch" };
 

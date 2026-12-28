@@ -37,7 +37,6 @@ export const SPENDING_CATEGORIES = [
 	"UNCATEGORIZED",
 ] as const;
 
-export type SpendingCategory = (typeof SPENDING_CATEGORIES)[number];
 
 const LABELS: Partial<Record<string, string>> = {
 	GENERAL_MERCHANDISE: "Shopping",
@@ -64,7 +63,7 @@ const CATEGORY_SQL = `CASE
 const SPENDING_FILTER = `(category_primary IS NULL OR category_primary NOT IN (${NON_SPENDING_CATEGORIES.map((c) => `'${c}'`).join(", ")}))
 	AND (currency IS NULL OR currency = 'USD')`;
 
-export interface SpendingCell {
+interface SpendingCell {
 	month: string; // YYYY-MM
 	category: string;
 	total: number;
@@ -103,7 +102,7 @@ export async function spendingByMonth(
 	return results;
 }
 
-export type SpendingGroup = "subcategory" | "merchant" | "month";
+type SpendingGroup = "subcategory" | "merchant" | "month";
 
 export interface SpendingGroupRow {
 	key: string;
@@ -139,7 +138,7 @@ export async function spendingGrouped(
 	return results;
 }
 
-export interface BankStatusSummary {
+interface BankStatusSummary {
 	connected: number;
 	importing: string[];
 	needsReconnect: string[];

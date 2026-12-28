@@ -10,7 +10,7 @@ export interface ToolContext {
 }
 
 /** The house shape for a tool: one per file in src/tools/, listed in src/tools/index.ts. */
-export interface ToolDefinition<Schema extends z.ZodObject> {
+interface ToolDefinition<Schema extends z.ZodObject> {
 	/** snake_case name Claude sees. */
 	name: string;
 	/**

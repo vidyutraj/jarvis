@@ -207,14 +207,14 @@ export async function syncPage(
 }
 
 /** Upserts the Item's accounts with Plaid's cached balances. Never throws. */
-export async function refreshAccounts(env: SyncEnv, itemId: string, accessToken: string, now = new Date()): Promise<void> {
+async function refreshAccounts(env: SyncEnv, itemId: string, accessToken: string, now = new Date()): Promise<void> {
 	const result = await getAccounts(env, accessToken);
 	if (!result.ok) return;
 	await env.DB.batch(result.data.accounts.map((a) => accountUpsert(env.DB, itemId, a, now)));
 }
 
 /** Releases a run's lock and drops its staged pages. */
-export async function endRun(db: D1Database, itemId: string, runId: string): Promise<void> {
+async function endRun(db: D1Database, itemId: string, runId: string): Promise<void> {
 	await db.batch([
 		...clearStaging(db, itemId),
 		db.prepare(

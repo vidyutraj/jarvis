@@ -6,10 +6,10 @@ import {
 	USE_JARVIS_FOR_CALENDAR,
 	dateContext,
 	findEvent,
+	findEventFields,
 	speakWhen,
 } from "./calendar-common";
 import { defineTool } from "./types";
-import { findEventFields } from "./update-event";
 
 export const deleteEventTool = defineTool({
 	name: "jarvis_delete_event",

@@ -1,7 +1,6 @@
 import { z } from "zod";
 import {
 	addDays,
-	isValidDate,
 	localParts,
 	longDate,
 	speakDay,
@@ -16,6 +15,7 @@ import {
 	USE_JARVIS_FOR_CALENDAR,
 	calendarSettings,
 	dateContext,
+	dateField,
 	resolveCalendar,
 } from "./calendar-common";
 import { defineTool } from "./types";
@@ -30,9 +30,7 @@ export const getEventsTool = defineTool({
 		`relative days to an exact date. Reads all the calendars shown in the user's Google Calendar unless ` +
 		`they name one. Returns a compact list; summarise it naturally and briefly when speaking.`,
 	inputSchema: z.object({
-		date: z
-			.string()
-			.refine(isValidDate, "Use a real date as YYYY-MM-DD.")
+		date: dateField
 			.optional()
 			.describe("First day to check, YYYY-MM-DD. Defaults to today."),
 		days: z

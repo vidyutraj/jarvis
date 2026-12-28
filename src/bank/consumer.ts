@@ -28,7 +28,7 @@ export async function handleBankJobs(batch: MessageBatch<unknown>, env: Env): Pr
 	}
 }
 
-export function runJob(env: Env, job: BankJob): Promise<void> {
+function runJob(env: Env, job: BankJob): Promise<void> {
 	switch (job.kind) {
 		case "complete_link":
 			return completeLink(env, job.linkTokenHash);

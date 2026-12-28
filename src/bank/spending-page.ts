@@ -204,7 +204,7 @@ async function readTransactionQuery(request: Request): Promise<TransactionQuery 
 	};
 }
 
-export async function transactionsData(env: PageEnv, q: TransactionQuery) {
+async function transactionsData(env: PageEnv, q: TransactionQuery) {
 	const lastDay = q.month ? new Date(Date.parse(`${monthEndExclusive(q.month)}T00:00:00Z`) - 86_400_000).toISOString().slice(0, 10) : undefined;
 	const result = await searchTransactions(env.DB, {
 		fromDate: q.month ? `${q.month}-01` : undefined,
@@ -224,7 +224,7 @@ export async function transactionsData(env: PageEnv, q: TransactionQuery) {
 	};
 }
 
-export async function spendingData(env: PageEnv, now = new Date()) {
+async function spendingData(env: PageEnv, now = new Date()) {
 	const toMonth = todayIn(env.TIME_ZONE, now).slice(0, 7);
 	const fromMonth = addMonths(toMonth, -(MONTHS_SHOWN - 1));
 	const [cells, status] = await Promise.all([spendingByMonth(env.DB, fromMonth, toMonth), bankStatus(env.DB)]);

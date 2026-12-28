@@ -42,7 +42,7 @@ export const DATA_VERSION = 2;
 
 export type ItemStatus = "ok" | "login_required" | "pending_disconnect" | "revoked";
 
-export interface BankItemRow {
+interface BankItemRow {
 	item_id: string;
 	access_token_enc: string;
 	institution_id: string | null;

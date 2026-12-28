@@ -3,7 +3,7 @@ import { speak, speakError } from "../lib/respond";
 import { escapeTelegramHtml, sendTelegramMessage, type TelegramSendResult } from "../lib/telegram";
 import { defineTool } from "./types";
 
-export const NOTE_TITLE_MAX_LENGTH = 100;
+const NOTE_TITLE_MAX_LENGTH = 100;
 // Leaves headroom under Telegram's 4096-character limit for the title and HTML escaping.
 export const NOTE_BODY_MAX_LENGTH = 3500;
 

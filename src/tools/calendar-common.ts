@@ -1,4 +1,14 @@
-import { addDays, localParts, longDate, speakTime, startOfLocalDay, todayIn } from "../lib/dates";
+import { z } from "zod";
+import {
+	addDays,
+	isValidDate,
+	isValidTime,
+	localParts,
+	longDate,
+	speakTime,
+	startOfLocalDay,
+	todayIn,
+} from "../lib/dates";
 import type {
 	Calendar,
 	CalendarEvent,
@@ -18,6 +28,37 @@ export function dateContext({ env }: ToolContext, now: Date = new Date()): strin
 	return `Today is ${longDate(today)}, ${today.slice(0, 4)} (date ${today}, time zone ${env.TIME_ZONE}).`;
 }
 
+/** A calendar date in a tool's input. */
+export const dateField = z.string().refine(isValidDate, "Use a real date as YYYY-MM-DD.");
+/** A 24-hour time in a tool's input. */
+export const timeField = z.string().refine(isValidTime, "Use 24-hour HH:MM.");
+
+/** Inputs that identify an existing event, for tools that change or delete one. */
+export const findEventFields = {
+	title: z
+		.string()
+		.trim()
+		.min(1)
+		.max(200)
+		.describe("Words from the event's current title, e.g. 'dinner with Sam'."),
+	date: dateField.optional().describe("The day the event is on now, YYYY-MM-DD, if known."),
+	start_time: timeField
+		.optional()
+		.describe("Its current start time (24-hour HH:MM), only to tell apart same-named events."),
+	calendar: z
+		.string()
+		.trim()
+		.max(100)
+		.optional()
+		.describe("The calendar it's on now, if the user said."),
+	scope: z
+		.enum(["this", "all"])
+		.optional()
+		.describe(
+			"For repeating events: 'this' (default) for one occurrence, 'all' for the whole series.",
+		),
+};
+
 export const CALENDAR_FAILURE_REPLIES: Record<CalendarFailure, string> = {
 	needs_reconnect:
 		"I've lost access to your Google account. Reconnect Jarvis in Claude's settings and try again.",
@@ -27,7 +68,7 @@ export const CALENDAR_FAILURE_REPLIES: Record<CalendarFailure, string> = {
 	unreachable: "I couldn't reach Google Calendar just now. Try again in a moment.",
 };
 
-export type CalendarMatch = { ok: true; calendar: Calendar } | { ok: false; reply: string };
+type CalendarMatch = { ok: true; calendar: Calendar } | { ok: false; reply: string };
 
 /**
  * Finds a calendar by spoken name: exact match first, then a single partial
@@ -61,7 +102,7 @@ export function resolveCalendar(
 	};
 }
 
-export interface CalendarSettings {
+interface CalendarSettings {
 	aliases: Record<string, string>;
 	meetCalendars: string[];
 }
@@ -129,7 +170,7 @@ export function speakWhen(event: Pick<CalendarEvent, "start" | "end">, timeZone:
 	return `${longDate(start.date)} at ${speakTime(start.time)} to ${longDate(end.date)} at ${speakTime(end.time)}`;
 }
 
-export interface FindEventArgs {
+interface FindEventArgs {
 	/** Words from the event's title, as the user said them. */
 	title: string;
 	/** The day the event is on, if the user said. */

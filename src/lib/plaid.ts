@@ -12,7 +12,7 @@ const BASE_URLS = {
 	production: "https://production.plaid.com",
 } as const;
 
-export type PlaidEnvironment = keyof typeof BASE_URLS;
+type PlaidEnvironment = keyof typeof BASE_URLS;
 
 const DEFAULT_TIMEOUT_MS = 15_000;
 // The first sync after the historical backfill can be several times slower (TXN-024).
@@ -20,7 +20,7 @@ const SYNC_TIMEOUT_MS = 60_000;
 
 type PlaidEnv = Pick<Env, "PLAID_CLIENT_ID" | "PLAID_SECRET" | "PLAID_ENV">;
 
-export type PlaidFailure =
+type PlaidFailure =
 	| { ok: false; reason: "not_configured" }
 	| { ok: false; reason: "unreachable" }
 	| { ok: false; reason: "bad_response"; status: number; requestId?: string }
@@ -33,7 +33,7 @@ export type PlaidFailure =
 			requestId?: string;
 	  };
 
-export type PlaidResult<T> = { ok: true; data: T } | PlaidFailure;
+type PlaidResult<T> = { ok: true; data: T } | PlaidFailure;
 
 /** The environment Jarvis talks to, or null if PLAID_ENV isn't one of the two real ones. */
 export function plaidEnvironment(env: Pick<Env, "PLAID_ENV">): PlaidEnvironment | null {
@@ -125,13 +125,13 @@ export const RECONNECT_ERROR_CODES = new Set([
 // ---------------------------------------------------------------------------
 // Link
 
-export interface HostedLinkToken {
+interface HostedLinkToken {
 	link_token: string;
 	hosted_link_url: string;
 	expiration: string;
 }
 
-export interface CreateHostedLinkOptions {
+interface CreateHostedLinkOptions {
 	clientUserId: string;
 	/** Absent for local development, where Plaid can't reach the Worker. */
 	webhookUrl?: string;
@@ -140,7 +140,7 @@ export interface CreateHostedLinkOptions {
 	accessToken?: string;
 }
 
-export const TRANSACTIONS_DAYS_REQUESTED = 730;
+const TRANSACTIONS_DAYS_REQUESTED = 730;
 
 export function createHostedLinkToken(
 	env: PlaidEnv,
@@ -166,7 +166,7 @@ export function createHostedLinkToken(
 	return plaidPost(env, "/link/token/create", body);
 }
 
-export interface LinkTokenGetResponse {
+interface LinkTokenGetResponse {
 	link_token: string;
 	expiration?: string;
 	link_sessions?: {
@@ -199,7 +199,7 @@ export function exchangePublicToken(
 // ---------------------------------------------------------------------------
 // Items, accounts, institutions
 
-export interface PlaidItem {
+interface PlaidItem {
 	item_id: string;
 	institution_id?: string | null;
 	error?: { error_code?: string } | null;
@@ -296,7 +296,7 @@ export interface PlaidTransaction {
 	check_number?: string | null;
 }
 
-export interface TransactionsSyncResponse {
+interface TransactionsSyncResponse {
 	added: PlaidTransaction[];
 	modified: PlaidTransaction[];
 	removed: { transaction_id: string }[];
@@ -307,7 +307,7 @@ export interface TransactionsSyncResponse {
 }
 
 /** Page size: 250 keeps each Queue invocation well inside the free plan's CPU budget. */
-export const SYNC_PAGE_SIZE = 250;
+const SYNC_PAGE_SIZE = 250;
 
 export function syncTransactions(
 	env: PlaidEnv,

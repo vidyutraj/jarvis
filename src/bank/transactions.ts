@@ -7,7 +7,7 @@ import { normalizeBankName } from "./store";
  * order, money direction spelled out ("out"/"in") instead of Plaid's sign.
  */
 
-export interface AccountRow {
+interface AccountRow {
 	account_id: string;
 	item_id: string;
 	name: string;
@@ -65,11 +65,11 @@ export function money(amount: number): string {
 }
 
 /** Plaid sign → words: positive is money leaving the account. */
-export function flow(amount: number): string {
+function flow(amount: number): string {
 	return `${amount >= 0 ? "out" : "in"} ${money(amount)}`;
 }
 
-export interface TransactionFilters {
+interface TransactionFilters {
 	fromDate?: string;
 	toDate?: string;
 	text?: string;
@@ -86,7 +86,7 @@ export interface TransactionFilters {
 	offset?: number;
 }
 
-export interface TransactionRow {
+interface TransactionRow {
 	transaction_id: string;
 	account_id: string;
 	amount: number;
@@ -113,7 +113,7 @@ export interface TransactionRow {
 	institution_name: string | null;
 }
 
-export interface TransactionSearch {
+interface TransactionSearch {
 	rows: TransactionRow[];
 	count: number;
 	totalOut: number;

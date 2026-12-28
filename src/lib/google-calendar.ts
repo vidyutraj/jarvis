@@ -15,7 +15,7 @@ export interface Calendar {
 	canWrite: boolean;
 }
 
-export type EventTime = { allDay: true; date: string } | { allDay: false; dateTime: string };
+type EventTime = { allDay: true; date: string } | { allDay: false; dateTime: string };
 
 export interface CalendarEvent {
 	id: string;
@@ -66,7 +66,7 @@ export type CalendarFailure =
 	| "not_found"
 	| "rejected"
 	| "unreachable";
-export type CalendarResult<T> = { ok: true; value: T } | { ok: false; reason: CalendarFailure };
+type CalendarResult<T> = { ok: true; value: T } | { ok: false; reason: CalendarFailure };
 
 type GoogleEnv = Pick<Env, "GOOGLE_CLIENT_ID" | "GOOGLE_CLIENT_SECRET">;
 

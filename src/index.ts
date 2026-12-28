@@ -14,7 +14,7 @@ import { tools, type ToolContext } from "./tools";
 
 const SECONDS_PER_DAY = 86_400;
 
-export function createServer(context: ToolContext): McpServer {
+function createServer(context: ToolContext): McpServer {
 	const server = new McpServer({ name: "Jarvis", version: "0.2.0" });
 	for (const tool of tools) {
 		tool.register(server, context);

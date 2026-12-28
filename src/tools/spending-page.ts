@@ -5,7 +5,7 @@ import { signPageToken } from "../lib/secret-box";
 import { escapeTelegramHtml, sendTelegramMessage } from "../lib/telegram";
 import { defineTool } from "./types";
 
-export const PAGE_LINK_MINUTES = 15;
+const PAGE_LINK_MINUTES = 15;
 
 export const spendingPageTool = defineTool({
 	name: "jarvis_spending_page",

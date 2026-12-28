@@ -13,7 +13,7 @@ const decoder = new TextDecoder();
 const IV_BYTES = 12;
 const MIN_SECRET_BYTES = 32;
 
-export class MissingSecretKeyError extends Error {
+class MissingSecretKeyError extends Error {
 	constructor() {
 		super("JARVIS_SECRET_KEY is missing or shorter than 32 bytes.");
 	}

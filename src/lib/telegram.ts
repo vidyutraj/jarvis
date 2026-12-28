@@ -1,8 +1,6 @@
 const TELEGRAM_API_BASE = "https://api.telegram.org";
 const REQUEST_TIMEOUT_MS = 10_000;
 
-/** Telegram rejects messages longer than this (after entity parsing). */
-export const TELEGRAM_MAX_MESSAGE_LENGTH = 4096;
 
 export type TelegramSendResult =
 	| { ok: true }

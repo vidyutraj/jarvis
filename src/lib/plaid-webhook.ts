@@ -10,16 +10,27 @@ import { getWebhookVerificationKey, type PlaidWebhookKey } from "./plaid";
 
 const MAX_AGE_SECONDS = 5 * 60;
 
-export type WebhookVerification =
+type WebhookVerification =
 	| { ok: true }
-	| { ok: false; reason: "missing_header" | "bad_token" | "unknown_key" | "key_unavailable" | "body_mismatch" };
+	| {
+			ok: false;
+			reason:
+				| "missing_header"
+				| "bad_token"
+				| "unknown_key"
+				| "key_unavailable"
+				| "body_mismatch";
+	  };
 
 // Keys by kid. Isolates are short-lived, so this only saves repeat fetches within one.
 const keyCache = new Map<string, PlaidWebhookKey>();
 
 type VerifyEnv = Pick<Env, "PLAID_CLIENT_ID" | "PLAID_SECRET" | "PLAID_ENV">;
 
-async function webhookKey(env: VerifyEnv, kid: string): Promise<PlaidWebhookKey | "unknown" | "unavailable"> {
+async function webhookKey(
+	env: VerifyEnv,
+	kid: string,
+): Promise<PlaidWebhookKey | "unknown" | "unavailable"> {
 	const cached = keyCache.get(kid);
 	if (cached) return cached;
 	const result = await getWebhookVerificationKey(env, kid);
@@ -94,6 +105,7 @@ export async function verifyPlaidWebhook(
 
 function hexToBytes(hex: string): Uint8Array {
 	const bytes = new Uint8Array(hex.length / 2);
-	for (let i = 0; i < bytes.length; i++) bytes[i] = Number.parseInt(hex.slice(i * 2, i * 2 + 2), 16);
+	for (let i = 0; i < bytes.length; i++)
+		bytes[i] = Number.parseInt(hex.slice(i * 2, i * 2 + 2), 16);
 	return bytes;
 }

@@ -4,7 +4,7 @@
  * "Spending" = purchases minus refunds (Plaid's sign: positive = money out),
  * excluding money that only moves between accounts or isn't spending:
  * transfers, loan and credit-card payments, loan disbursements and income.
- * Excluding LOAN_PAYMENTS is what stops a PNC → Barclays card payment from
+ * Excluding LOAN_PAYMENTS is what stops paying off a credit card from
  * being counted on top of the card purchases it pays for.
  *
  * Categories are Plaid's personal_finance_category v2 primaries (TXN-006).
@@ -37,8 +37,6 @@ export const SPENDING_CATEGORIES = [
 	"UNCATEGORIZED",
 ] as const;
 
-export type SpendingCategory = (typeof SPENDING_CATEGORIES)[number];
-
 const LABELS: Partial<Record<string, string>> = {
 	GENERAL_MERCHANDISE: "Shopping",
 	GENERAL_SERVICES: "Services",
@@ -64,7 +62,7 @@ const CATEGORY_SQL = `CASE
 const SPENDING_FILTER = `(category_primary IS NULL OR category_primary NOT IN (${NON_SPENDING_CATEGORIES.map((c) => `'${c}'`).join(", ")}))
 	AND (currency IS NULL OR currency = 'USD')`;
 
-export interface SpendingCell {
+interface SpendingCell {
 	month: string; // YYYY-MM
 	category: string;
 	total: number;
@@ -103,7 +101,7 @@ export async function spendingByMonth(
 	return results;
 }
 
-export type SpendingGroup = "subcategory" | "merchant" | "month";
+type SpendingGroup = "subcategory" | "merchant" | "month";
 
 export interface SpendingGroupRow {
 	key: string;
@@ -139,7 +137,7 @@ export async function spendingGrouped(
 	return results;
 }
 
-export interface BankStatusSummary {
+interface BankStatusSummary {
 	connected: number;
 	importing: string[];
 	needsReconnect: string[];
@@ -151,14 +149,26 @@ export async function bankStatus(db: D1Database): Promise<BankStatusSummary> {
 		.prepare(
 			"SELECT institution_name, status, historical_complete, last_synced_at FROM bank_items WHERE status != 'revoked'",
 		)
-		.all<{ institution_name: string | null; status: string; historical_complete: number; last_synced_at: string | null }>();
+		.all<{
+			institution_name: string | null;
+			status: string;
+			historical_complete: number;
+			last_synced_at: string | null;
+		}>();
 	const name = (n: string | null) => n?.trim() || "your bank";
 	return {
 		connected: results.length,
-		importing: results.filter((r) => !r.historical_complete).map((r) => name(r.institution_name)),
-		needsReconnect: results.filter((r) => r.status === "login_required").map((r) => name(r.institution_name)),
+		importing: results
+			.filter((r) => !r.historical_complete)
+			.map((r) => name(r.institution_name)),
+		needsReconnect: results
+			.filter((r) => r.status === "login_required")
+			.map((r) => name(r.institution_name)),
 		lastSyncedAt: results.reduce<string | null>(
-			(latest, r) => (r.last_synced_at && (!latest || r.last_synced_at > latest) ? r.last_synced_at : latest),
+			(latest, r) =>
+				r.last_synced_at && (!latest || r.last_synced_at > latest)
+					? r.last_synced_at
+					: latest,
 			null,
 		),
 	};
@@ -172,8 +182,18 @@ export function speakDollars(amount: number): string {
 }
 
 const MONTH_NAMES = [
-	"January", "February", "March", "April", "May", "June",
-	"July", "August", "September", "October", "November", "December",
+	"January",
+	"February",
+	"March",
+	"April",
+	"May",
+	"June",
+	"July",
+	"August",
+	"September",
+	"October",
+	"November",
+	"December",
 ];
 
 export function monthName(month: string): string {

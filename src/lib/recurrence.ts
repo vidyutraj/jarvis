@@ -50,7 +50,7 @@ export const repeatSchema = z
 
 export type RepeatRule = z.output<typeof repeatSchema>;
 
-export function weekdayOf(date: string): Weekday {
+function weekdayOf(date: string): Weekday {
 	const [y, m, d] = date.split("-").map(Number) as [number, number, number];
 	return WEEKDAYS[new Date(Date.UTC(y, m - 1, d)).getUTCDay()]!;
 }

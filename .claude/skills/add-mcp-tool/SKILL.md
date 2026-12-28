@@ -32,7 +32,7 @@ export const exampleTool = defineTool({
 ### Rules
 
 - **Description:** be specific. Say when to use the tool, how it differs from similar tools, and how to clean up spoken input before calling. Claude chooses tools from this text alone.
-- **Schema:** use `z.object`. Give every field `.describe()` and sensible limits (`.min`, `.max`, `.trim`, enums). Never accept unbounded strings.
+- **Schema:** use `z.object`. Give every field `.describe()` and sensible limits (`.min`, `.max`, `.trim`, enums). Never accept unbounded strings. Calendar tools take their date, time and find-event inputs from `src/tools/calendar-common.ts` (`dateField`, `timeField`, `findEventFields`).
 - **Dynamic descriptions:** `description` can be a function of the `ToolContext`, evaluated per request (e.g. to include today's date, see `dateContext()` in `src/tools/calendar-common.ts`).
 - **Annotations:** set `annotations: { readOnlyHint: true }` on tools that only read, so Claude groups them sensibly.
 - **Replies:** use only `speak()` and `speakError()`. One or two short sentences that sound natural spoken aloud: no markdown, IDs, URLs, stack traces or raw API errors.
@@ -60,4 +60,4 @@ Add it to the `tools` array in `src/tools/index.ts`.
 
 1. `npm run type-check`, `npm run lint` and `npm test` all pass.
 2. Run `npm run dev` and try the tool in MCP Inspector: `npx @modelcontextprotocol/inspector@latest`, Streamable HTTP, `http://localhost:8787/mcp`.
-3. Update `docs/PROJECT_CONTEXT.md` (features, roadmap status, decisions) in the same commit. Update `CLAUDE.md` only if a rule or command changed.
+3. In the same commit, add the tool to the README's tool list and update `docs/PROJECT_CONTEXT.md` (decisions, open work). Update `CLAUDE.md` only if a rule or command changed.

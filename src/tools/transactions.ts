@@ -1,13 +1,27 @@
 import { z } from "zod";
 import { SPENDING_CATEGORIES } from "../bank/spending";
 import { bankStatus } from "../bank/spending";
-import { accountLabel, listAccounts, matchAccounts, money, searchTransactions, transactionLine } from "../bank/transactions";
+import {
+	accountLabel,
+	listAccounts,
+	matchAccounts,
+	money,
+	searchTransactions,
+	transactionLine,
+} from "../bank/transactions";
 import { speak } from "../lib/respond";
 import { dateContext } from "./calendar-common";
 import { defineTool } from "./types";
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
-const CATEGORIES = [...SPENDING_CATEGORIES, "INCOME", "TRANSFER_IN", "TRANSFER_OUT", "LOAN_PAYMENTS", "LOAN_DISBURSEMENTS"] as const;
+const CATEGORIES = [
+	...SPENDING_CATEGORIES,
+	"INCOME",
+	"TRANSFER_IN",
+	"TRANSFER_OUT",
+	"LOAN_PAYMENTS",
+	"LOAN_DISBURSEMENTS",
+] as const;
 
 export const transactionsTool = defineTool({
 	name: "jarvis_transactions",
@@ -28,42 +42,69 @@ export const transactionsTool = defineTool({
 			.trim()
 			.max(60)
 			.optional()
-			.describe("Merchant or description words to match, e.g. 'amazon', 'starbucks', 'venmo', 'frontier'."),
+			.describe(
+				"Merchant or description words to match, e.g. 'amazon', 'starbucks', 'venmo', 'frontier'.",
+			),
 		category: z
 			.enum(CATEGORIES)
 			.optional()
-			.describe("A category, e.g. FOOD_AND_DRINK, TRAVEL, INCOME (paychecks), LOAN_PAYMENTS (card payments)."),
+			.describe(
+				"A category, e.g. FOOD_AND_DRINK, TRAVEL, INCOME (paychecks), LOAN_PAYMENTS (card payments).",
+			),
 		account: z
 			.string()
 			.trim()
 			.max(40)
 			.optional()
-			.describe("Which account, as the user said it: bank name ('PNC', 'Barclays'), 'checking', 'credit card' or last four digits."),
-		min_amount: z.number().nonnegative().optional().describe("Minimum amount in dollars (either direction)."),
-		max_amount: z.number().nonnegative().optional().describe("Maximum amount in dollars (either direction)."),
+			.describe(
+				"Which account, as the user said it: bank name ('PNC', 'Barclays'), 'checking', 'credit card' or last four digits.",
+			),
+		min_amount: z
+			.number()
+			.nonnegative()
+			.optional()
+			.describe("Minimum amount in dollars (either direction)."),
+		max_amount: z
+			.number()
+			.nonnegative()
+			.optional()
+			.describe("Maximum amount in dollars (either direction)."),
 		direction: z
 			.enum(["out", "in", "any"])
 			.optional()
-			.describe("'out' = purchases and payments made, 'in' = money received (refunds, deposits). Default any."),
+			.describe(
+				"'out' = purchases and payments made, 'in' = money received (refunds, deposits). Default any.",
+			),
 		spending_only: z
 			.boolean()
 			.optional()
-			.describe("True to leave out transfers, card payments and income, i.e. only real spending."),
+			.describe(
+				"True to leave out transfers, card payments and income, i.e. only real spending.",
+			),
 		sort: z.enum(["newest", "oldest", "largest"]).optional().describe("Default newest."),
-		limit: z.number().int().min(1).max(50).optional().describe("How many to list (default 20, max 50)."),
+		limit: z
+			.number()
+			.int()
+			.min(1)
+			.max(50)
+			.optional()
+			.describe("How many to list (default 20, max 50)."),
 	}),
 	annotations: { readOnlyHint: true },
 	handler: async (args, { env }) => {
 		const status = await bankStatus(env.DB);
 		if (status.connected === 0) {
-			return speak("No bank accounts are connected yet. Ask me to connect your bank to get started.");
+			return speak(
+				"No bank accounts are connected yet. Ask me to connect your bank to get started.",
+			);
 		}
 
 		let accountIds: string[] | undefined;
 		let accountNote = "";
 		if (args.account) {
 			const matched = matchAccounts(await listAccounts(env.DB), args.account);
-			if (matched.length === 0) return speak(`I couldn't find an account matching "${args.account}".`);
+			if (matched.length === 0)
+				return speak(`I couldn't find an account matching "${args.account}".`);
 			accountIds = matched.map((a) => a.account_id);
 			accountNote = `, account ${matched.map(accountLabel).join(" or ")}`;
 		}
@@ -83,7 +124,9 @@ export const transactionsTool = defineTool({
 		});
 
 		const filters = [
-			args.from_date || args.to_date ? `${args.from_date ?? "start"} to ${args.to_date ?? "today"}` : null,
+			args.from_date || args.to_date
+				? `${args.from_date ?? "start"} to ${args.to_date ?? "today"}`
+				: null,
 			args.text ? `matching "${args.text}"` : null,
 			args.category ? `category ${args.category}` : null,
 			args.min_amount !== undefined ? `at least ${money(args.min_amount)}` : null,
@@ -103,9 +146,15 @@ export const transactionsTool = defineTool({
 			` from ${result.firstDate} to ${result.lastDate}: ${money(result.totalOut)} out, ${money(result.totalIn)} in.` +
 			(shown < result.count ? ` Showing ${shown}, ${args.sort ?? "newest"} first.` : "");
 		const caveat =
-			status.importing.length > 0 ? "\nNote: history is still importing, so older transactions may be missing." : "";
+			status.importing.length > 0
+				? "\nNote: history is still importing, so older transactions may be missing."
+				: "";
 		return speak(
-			[header + caveat, "date | merchant | amount | category | account | details", ...result.rows.map(transactionLine)].join("\n"),
+			[
+				header + caveat,
+				"date | merchant | amount | category | account | details",
+				...result.rows.map(transactionLine),
+			].join("\n"),
 		);
 	},
 });

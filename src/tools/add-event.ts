@@ -1,5 +1,4 @@
 import { z } from "zod";
-import { isValidDate, isValidTime } from "../lib/dates";
 import { GoogleCalendarClient } from "../lib/google-calendar";
 import {
 	buildRrule,
@@ -15,7 +14,9 @@ import {
 	calendarNamed,
 	calendarSettings,
 	dateContext,
+	dateField,
 	resolveCalendar,
+	timeField,
 } from "./calendar-common";
 import { buildTiming } from "./event-timing";
 import { defineTool } from "./types";
@@ -46,18 +47,11 @@ export const addEventTool = defineTool({
 			.min(1)
 			.max(200)
 			.describe("Short event title, e.g. 'Dinner with Sam'."),
-		date: z
-			.string()
-			.refine(isValidDate, "Use a real date as YYYY-MM-DD.")
-			.describe("Start date, YYYY-MM-DD, in the user's time zone."),
-		start_time: z
-			.string()
-			.refine(isValidTime, "Use 24-hour HH:MM.")
+		date: dateField.describe("Start date, YYYY-MM-DD, in the user's time zone."),
+		start_time: timeField
 			.optional()
 			.describe("24-hour HH:MM, e.g. '19:00'. Omit for an all-day event."),
-		end_time: z
-			.string()
-			.refine(isValidTime, "Use 24-hour HH:MM.")
+		end_time: timeField
 			.optional()
 			.describe(
 				"24-hour HH:MM. If earlier than start_time, it ends the next day. Omit to use duration.",

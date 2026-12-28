@@ -16,14 +16,21 @@ export const accountsTool = defineTool({
 	handler: async (_args, { env }) => {
 		const accounts = await listAccounts(env.DB);
 		if (accounts.length === 0) {
-			return speak("No bank accounts are connected yet. Ask me to connect your bank to get started.");
+			return speak(
+				"No bank accounts are connected yet. Ask me to connect your bank to get started.",
+			);
 		}
 		const { results: history } = await env.DB.prepare(
 			"SELECT account_id, COUNT(*) AS n, MIN(date) AS first, MAX(date) AS last FROM bank_transactions GROUP BY account_id",
 		).all<{ account_id: string; n: number; first: string; last: string }>();
 		const { results: items } = await env.DB.prepare(
 			"SELECT item_id, status, historical_complete, last_synced_at FROM bank_items",
-		).all<{ item_id: string; status: string; historical_complete: number; last_synced_at: string | null }>();
+		).all<{
+			item_id: string;
+			status: string;
+			historical_complete: number;
+			last_synced_at: string | null;
+		}>();
 
 		const lines = accounts.map((a) => {
 			const h = history.find((row) => row.account_id === a.account_id);
@@ -36,9 +43,13 @@ export const accountsTool = defineTool({
 					: isCredit
 						? `owed ${money(a.balance_current)}` +
 							(a.balance_limit !== null ? `, limit ${money(a.balance_limit)}` : "") +
-							(a.balance_available !== null ? `, available credit ${money(a.balance_available)}` : "")
+							(a.balance_available !== null
+								? `, available credit ${money(a.balance_available)}`
+								: "")
 						: `balance ${money(a.balance_current)}` +
-							(a.balance_available !== null ? `, available ${money(a.balance_available)}` : "");
+							(a.balance_available !== null
+								? `, available ${money(a.balance_available)}`
+								: "");
 			const asOf = a.balance_as_of ? ` (as of ${a.balance_as_of.slice(0, 10)})` : "";
 			const connection =
 				item?.status === "login_required"

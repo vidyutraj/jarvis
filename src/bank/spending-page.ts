@@ -1,6 +1,13 @@
 import { todayIn } from "../lib/dates";
 import { verifyPageToken } from "../lib/secret-box";
-import { addMonths, bankStatus, categoryLabel, monthEndExclusive, SPENDING_CATEGORIES, spendingByMonth } from "./spending";
+import {
+	addMonths,
+	bankStatus,
+	categoryLabel,
+	monthEndExclusive,
+	SPENDING_CATEGORIES,
+	spendingByMonth,
+} from "./spending";
 import { describeTransaction, searchTransactions } from "./transactions";
 
 /**
@@ -154,10 +161,15 @@ async function authorized(request: Request, env: PageEnv): Promise<boolean> {
 }
 
 /** Handles /spending and its script and data endpoints; null for any other path. */
-export async function handleSpendingRoute(request: Request, env: PageEnv): Promise<Response | null> {
+export async function handleSpendingRoute(
+	request: Request,
+	env: PageEnv,
+): Promise<Response | null> {
 	const { pathname } = new URL(request.url);
 	if (pathname === SPENDING_PATH && request.method === "GET") {
-		return new Response(HTML, { headers: { ...SECURITY_HEADERS, "Content-Type": "text/html; charset=utf-8" } });
+		return new Response(HTML, {
+			headers: { ...SECURITY_HEADERS, "Content-Type": "text/html; charset=utf-8" },
+		});
 	}
 	if (pathname === SCRIPT_PATH && request.method === "GET") {
 		return new Response(SCRIPT, {
@@ -168,7 +180,8 @@ export async function handleSpendingRoute(request: Request, env: PageEnv): Promi
 		if (!(await authorized(request, env))) {
 			return new Response("Unauthorized", { status: 401, headers: SECURITY_HEADERS });
 		}
-		if (pathname === DATA_PATH) return Response.json(await spendingData(env), { headers: SECURITY_HEADERS });
+		if (pathname === DATA_PATH)
+			return Response.json(await spendingData(env), { headers: SECURITY_HEADERS });
 		const query = await readTransactionQuery(request);
 		if (!query) return new Response("Bad request", { status: 400, headers: SECURITY_HEADERS });
 		return Response.json(await transactionsData(env, query), { headers: SECURITY_HEADERS });
@@ -192,10 +205,19 @@ async function readTransactionQuery(request: Request): Promise<TransactionQuery 
 		return null;
 	}
 	const { month, category, text, offset } = body;
-	if (month !== undefined && (typeof month !== "string" || !/^\d{4}-(0[1-9]|1[0-2])$/.test(month))) return null;
-	if (category !== undefined && !(SPENDING_CATEGORIES as readonly unknown[]).includes(category)) return null;
+	if (
+		month !== undefined &&
+		(typeof month !== "string" || !/^\d{4}-(0[1-9]|1[0-2])$/.test(month))
+	)
+		return null;
+	if (category !== undefined && !(SPENDING_CATEGORIES as readonly unknown[]).includes(category))
+		return null;
 	if (text !== undefined && (typeof text !== "string" || text.length > 60)) return null;
-	if (offset !== undefined && (typeof offset !== "number" || !Number.isInteger(offset) || offset < 0 || offset > 100_000)) return null;
+	if (
+		offset !== undefined &&
+		(typeof offset !== "number" || !Number.isInteger(offset) || offset < 0 || offset > 100_000)
+	)
+		return null;
 	return {
 		...(month ? { month: month as string } : {}),
 		...(category ? { category: category as string } : {}),
@@ -204,8 +226,12 @@ async function readTransactionQuery(request: Request): Promise<TransactionQuery 
 	};
 }
 
-export async function transactionsData(env: PageEnv, q: TransactionQuery) {
-	const lastDay = q.month ? new Date(Date.parse(`${monthEndExclusive(q.month)}T00:00:00Z`) - 86_400_000).toISOString().slice(0, 10) : undefined;
+async function transactionsData(env: PageEnv, q: TransactionQuery) {
+	const lastDay = q.month
+		? new Date(Date.parse(`${monthEndExclusive(q.month)}T00:00:00Z`) - 86_400_000)
+				.toISOString()
+				.slice(0, 10)
+		: undefined;
 	const result = await searchTransactions(env.DB, {
 		fromDate: q.month ? `${q.month}-01` : undefined,
 		toDate: lastDay,
@@ -224,27 +250,44 @@ export async function transactionsData(env: PageEnv, q: TransactionQuery) {
 	};
 }
 
-export async function spendingData(env: PageEnv, now = new Date()) {
+async function spendingData(env: PageEnv, now = new Date()) {
 	const toMonth = todayIn(env.TIME_ZONE, now).slice(0, 7);
 	const fromMonth = addMonths(toMonth, -(MONTHS_SHOWN - 1));
-	const [cells, status] = await Promise.all([spendingByMonth(env.DB, fromMonth, toMonth), bankStatus(env.DB)]);
+	const [cells, status] = await Promise.all([
+		spendingByMonth(env.DB, fromMonth, toMonth),
+		bankStatus(env.DB),
+	]);
 
 	const months = Array.from({ length: MONTHS_SHOWN }, (_, i) => addMonths(fromMonth, i));
 	const totals: Record<string, number> = {};
-	const categories = new Map<string, { key: string; label: string; total: number; byMonth: Record<string, number> }>();
+	const categories = new Map<
+		string,
+		{ key: string; label: string; total: number; byMonth: Record<string, number> }
+	>();
 	for (const cell of cells) {
 		totals[cell.month] = Math.round(((totals[cell.month] ?? 0) + cell.total) * 100) / 100;
-		const entry = categories.get(cell.category) ?? { key: cell.category, label: categoryLabel(cell.category), total: 0, byMonth: {} };
+		const entry = categories.get(cell.category) ?? {
+			key: cell.category,
+			label: categoryLabel(cell.category),
+			total: 0,
+			byMonth: {},
+		};
 		entry.total += cell.total;
 		entry.byMonth[cell.month] = cell.total;
 		categories.set(cell.category, entry);
 	}
 
 	const notes = [
-		status.connected === 0 ? "No banks connected yet." : `${status.connected} bank connection(s).`,
-		status.lastSyncedAt ? `Last updated ${status.lastSyncedAt.slice(0, 16).replace("T", " ")} UTC.` : "",
+		status.connected === 0
+			? "No banks connected yet."
+			: `${status.connected} bank connection(s).`,
+		status.lastSyncedAt
+			? `Last updated ${status.lastSyncedAt.slice(0, 16).replace("T", " ")} UTC.`
+			: "",
 		status.importing.length ? `Still importing: ${status.importing.join(", ")}.` : "",
-		status.needsReconnect.length ? `Needs reconnecting: ${status.needsReconnect.join(", ")}.` : "",
+		status.needsReconnect.length
+			? `Needs reconnecting: ${status.needsReconnect.join(", ")}.`
+			: "",
 		"Excludes transfers, card payments and income; refunds are netted.",
 	].filter(Boolean);
 

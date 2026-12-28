@@ -13,7 +13,7 @@ const decoder = new TextDecoder();
 const IV_BYTES = 12;
 const MIN_SECRET_BYTES = 32;
 
-export class MissingSecretKeyError extends Error {
+class MissingSecretKeyError extends Error {
 	constructor() {
 		super("JARVIS_SECRET_KEY is missing or shorter than 32 bytes.");
 	}
@@ -137,7 +137,10 @@ export async function verifyPageToken(
 	let signatureBytes: Uint8Array;
 	try {
 		signatureBytes = fromBase64(
-			signature.replaceAll("-", "+").replaceAll("_", "/").padEnd(Math.ceil(signature.length / 4) * 4, "="),
+			signature
+				.replaceAll("-", "+")
+				.replaceAll("_", "/")
+				.padEnd(Math.ceil(signature.length / 4) * 4, "="),
 		);
 	} catch {
 		return false;

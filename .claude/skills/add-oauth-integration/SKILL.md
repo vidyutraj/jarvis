@@ -40,7 +40,7 @@ Before changing auth, re-read `@cloudflare/workers-oauth-provider`'s docs in `no
 - Existing grants don't have new scopes. The user must remove the connector in Claude, add it again and sign in, so mention this when shipping.
 - New scopes may also need adding on the Google Cloud consent screen.
 
-## Adding a second provider (e.g. a bank feed, Phase 5)
+## Adding a second provider
 
 - Jarvis's login stays Google. Connect the other provider separately rather than as a second sign-in:
     - Routes `/connect/<provider>` and `/connect/<provider>/callback`. These must only be reachable by the signed-in owner, so require a valid Jarvis session or a short-lived signed link a tool hands out.

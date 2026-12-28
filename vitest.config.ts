@@ -20,7 +20,9 @@ export default defineConfig({
 					PLAID_ENV: "sandbox",
 					// 32 bytes of 0x2a, base64. Test-only.
 					JARVIS_SECRET_KEY: "KioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKio=",
-					TEST_MIGRATIONS: await readD1Migrations(path.join(import.meta.dirname, "migrations")),
+					TEST_MIGRATIONS: await readD1Migrations(
+						path.join(import.meta.dirname, "migrations"),
+					),
 				},
 			},
 		})),

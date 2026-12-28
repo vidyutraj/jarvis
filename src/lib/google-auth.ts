@@ -4,7 +4,7 @@ import { refreshGoogleToken } from "./google-oauth";
 /** Treat a token as expired this long before Google says, to cover slow requests. */
 const EXPIRY_MARGIN_MS = 60_000;
 
-export type GoogleAccessTokenResult =
+type GoogleAccessTokenResult =
 	| { ok: true; accessToken: string }
 	| { ok: false; reason: "needs_reconnect" | "unreachable" };
 

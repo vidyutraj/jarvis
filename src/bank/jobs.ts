@@ -37,7 +37,11 @@ export function isBankJob(value: unknown): value is BankJob {
 		case "sync_start":
 			return typeof job.itemId === "string";
 		case "sync_page":
-			return typeof job.itemId === "string" && typeof job.runId === "string" && typeof job.step === "number";
+			return (
+				typeof job.itemId === "string" &&
+				typeof job.runId === "string" &&
+				typeof job.step === "number"
+			);
 		case "item_event":
 			return typeof job.itemId === "string" && typeof job.code === "string";
 		default:

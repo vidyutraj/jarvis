@@ -29,8 +29,16 @@ export const spendingTool = defineTool({
 		"transfers, card payments and income. Give months as YYYY-MM; for one month set both to the same month. " +
 		`Defaults to the current month. ${dateContext(context)}`,
 	inputSchema: z.object({
-		from_month: z.string().regex(MONTH).optional().describe("First month, YYYY-MM. Defaults to this month."),
-		to_month: z.string().regex(MONTH).optional().describe("Last month, YYYY-MM, inclusive. Defaults to from_month."),
+		from_month: z
+			.string()
+			.regex(MONTH)
+			.optional()
+			.describe("First month, YYYY-MM. Defaults to this month."),
+		to_month: z
+			.string()
+			.regex(MONTH)
+			.optional()
+			.describe("Last month, YYYY-MM, inclusive. Defaults to from_month."),
 		category: z
 			.enum(SPENDING_CATEGORIES)
 			.optional()
@@ -50,19 +58,24 @@ export const spendingTool = defineTool({
 	handler: async ({ from_month, to_month, category, group_by }, { env }) => {
 		const status = await bankStatus(env.DB);
 		if (status.connected === 0) {
-			return speak("No bank accounts are connected yet. Ask me to connect your bank to get started.");
+			return speak(
+				"No bank accounts are connected yet. Ask me to connect your bank to get started.",
+			);
 		}
 
 		const thisMonth = todayIn(env.TIME_ZONE).slice(0, 7);
 		let from = from_month ?? to_month ?? thisMonth;
 		let to = to_month ?? from;
 		if (to < from) [from, to] = [to, from];
-		if (from < addMonths(to, -35)) return speakError("I can look at up to three years at a time.");
+		if (from < addMonths(to, -35))
+			return speakError("I can look at up to three years at a time.");
 
 		const cells = await spendingByMonth(env.DB, from, to);
 		const period = from === to ? monthName(from) : `${monthName(from)} to ${monthName(to)}`;
 		const caveats = [
-			status.importing.length > 0 ? "Your history is still importing, so this may be incomplete." : "",
+			status.importing.length > 0
+				? "Your history is still importing, so this may be incomplete."
+				: "",
 			status.needsReconnect.length > 0
 				? `${status.needsReconnect.join(" and ")} needs reconnecting, so recent purchases may be missing.`
 				: "",
@@ -70,7 +83,8 @@ export const spendingTool = defineTool({
 
 		if (group_by && group_by !== "category") {
 			const groups = await spendingGrouped(env.DB, from, to, group_by, category);
-			if (groups.length === 0) return speak([`No spending found for ${period}.`, ...caveats].join(" "));
+			if (groups.length === 0)
+				return speak([`No spending found for ${period}.`, ...caveats].join(" "));
 			const total = groups.reduce((sum, g) => sum + g.total, 0);
 			const shown = group_by === "month" ? groups : groups.slice(0, GROUP_LINES);
 			const label = (g: SpendingGroupRow) =>
@@ -102,12 +116,18 @@ export const spendingTool = defineTool({
 		}
 
 		const byCategory = new Map<string, number>();
-		for (const cell of cells) byCategory.set(cell.category, (byCategory.get(cell.category) ?? 0) + cell.total);
+		for (const cell of cells)
+			byCategory.set(cell.category, (byCategory.get(cell.category) ?? 0) + cell.total);
 		const total = [...byCategory.values()].reduce((sum, value) => sum + value, 0);
-		if (byCategory.size === 0) return speak([`No spending found for ${period}.`, ...caveats].join(" "));
+		if (byCategory.size === 0)
+			return speak([`No spending found for ${period}.`, ...caveats].join(" "));
 
-		const ranked = [...byCategory.entries()].filter(([, amount]) => amount > 0).sort((a, b) => b[1] - a[1]);
-		const top = ranked.slice(0, TOP_CATEGORIES).map(([name, amount]) => `${categoryLabel(name)} ${speakDollars(amount)}`);
+		const ranked = [...byCategory.entries()]
+			.filter(([, amount]) => amount > 0)
+			.sort((a, b) => b[1] - a[1]);
+		const top = ranked
+			.slice(0, TOP_CATEGORIES)
+			.map(([name, amount]) => `${categoryLabel(name)} ${speakDollars(amount)}`);
 		const rest = ranked.length - top.length;
 		// Read tools may return a compact list for Claude to summarise.
 		const lines = [

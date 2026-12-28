@@ -18,16 +18,30 @@ import { fakeQueue, resetBankTables } from "../bank-helpers";
  */
 
 const SANDBOX = "https://sandbox.plaid.com";
-const isSandbox = env.PLAID_ENV === "sandbox" && !!env.PLAID_CLIENT_ID && !!env.PLAID_SECRET && !!env.JARVIS_SECRET_KEY;
+const isSandbox =
+	env.PLAID_ENV === "sandbox" &&
+	!!env.PLAID_CLIENT_ID &&
+	!!env.PLAID_SECRET &&
+	!!env.JARVIS_SECRET_KEY;
 
-async function sandboxCall(path: string, body: Record<string, unknown>): Promise<Record<string, unknown>> {
+async function sandboxCall(
+	path: string,
+	body: Record<string, unknown>,
+): Promise<Record<string, unknown>> {
 	const response = await fetch(`${SANDBOX}${path}`, {
 		method: "POST",
-		headers: { "Content-Type": "application/json", "PLAID-CLIENT-ID": env.PLAID_CLIENT_ID, "PLAID-SECRET": env.PLAID_SECRET },
+		headers: {
+			"Content-Type": "application/json",
+			"PLAID-CLIENT-ID": env.PLAID_CLIENT_ID,
+			"PLAID-SECRET": env.PLAID_SECRET,
+		},
 		body: JSON.stringify(body),
 	});
 	const json = (await response.json()) as Record<string, unknown>;
-	if (!response.ok) throw new Error(`${path} failed: ${String(json.error_code)} (request_id ${String(json.request_id)})`);
+	if (!response.ok)
+		throw new Error(
+			`${path} failed: ${String(json.error_code)} (request_id ${String(json.request_id)})`,
+		);
 	return json;
 }
 
@@ -35,7 +49,11 @@ async function sandboxPublicToken(institutionId: string, username: string): Prom
 	const json = await sandboxCall("/sandbox/public_token/create", {
 		institution_id: institutionId,
 		initial_products: ["transactions"],
-		options: { override_username: username, override_password: "pass_good", transactions: { days_requested: 730 } },
+		options: {
+			override_username: username,
+			override_password: "pass_good",
+			transactions: { days_requested: 730 },
+		},
 	});
 	return json.public_token as string;
 }
@@ -98,18 +116,26 @@ describe.skipIf(!isSandbox)("Plaid Sandbox end to end", () => {
 	});
 
 	it("persona 1 (user_transactions_dynamic @ First Platypus): link, import history, answer spending", async () => {
-		await addItem(e, await sandboxPublicToken("ins_109508", "user_transactions_dynamic"), "ins_109508");
+		await addItem(
+			e,
+			await sandboxPublicToken("ins_109508", "user_transactions_dynamic"),
+			"ins_109508",
+		);
 		const [item] = await listItems(env.DB);
 		expect(item?.institution_name).toBeTruthy();
 		expect(telegram.some((t) => t.includes("Bank connected"))).toBe(true);
 
 		await syncUntilHistorical(item!.item_id);
 		const s = await stats(item!.item_id);
-		console.info(`persona 1: ${item!.institution_name}: ${s?.n} transactions ${s?.first}..${s?.last}, ${s?.categories} categories, ${s?.pending} pending`);
+		console.info(
+			`persona 1: ${item!.institution_name}: ${s?.n} transactions ${s?.first}..${s?.last}, ${s?.categories} categories, ${s?.pending} pending`,
+		);
 		expect(s?.n).toBeGreaterThan(0);
 		expect(telegram.some((t) => t.includes("Bank history imported"))).toBe(true);
 		// Staging is empty after commit; the cursor is saved.
-		const staged = await env.DB.prepare("SELECT COUNT(*) AS n FROM bank_sync_staged").first<{ n: number }>();
+		const staged = await env.DB.prepare("SELECT COUNT(*) AS n FROM bank_sync_staged").first<{
+			n: number;
+		}>();
 		expect(staged?.n).toBe(0);
 		expect((await getItem(env.DB, item!.item_id))?.sync_cursor).toBeTruthy();
 
@@ -125,16 +151,24 @@ describe.skipIf(!isSandbox)("Plaid Sandbox end to end", () => {
 		)
 			.bind(item!.item_id)
 			.first<{ accounts: number; with_balance: number }>();
-		console.info(`persona 1 detail: ${JSON.stringify(detail)}; accounts ${JSON.stringify(balances)}`);
+		console.info(
+			`persona 1 detail: ${JSON.stringify(detail)}; accounts ${JSON.stringify(balances)}`,
+		);
 		expect(detail!.raw).toBeGreaterThan(0);
 		expect(detail!.detailed).toBeGreaterThan(0);
 		expect(balances!.with_balance).toBeGreaterThan(0);
-		const listed = resultText(await transactionsTool.handler({ limit: 3 }, { env: e, auth: testAuth() }));
+		const listed = resultText(
+			await transactionsTool.handler({ limit: 3 }, { env: e, auth: testAuth() }),
+		);
 		console.info(`persona 1 transactions:\n${listed}`);
-		console.info(`persona 1 accounts:\n${resultText(await accountsTool.handler({}, { env: e, auth: testAuth() }))}`);
+		console.info(
+			`persona 1 accounts:\n${resultText(await accountsTool.handler({}, { env: e, auth: testAuth() }))}`,
+		);
 
 		const month = s!.last.slice(0, 7);
-		const answer = resultText(await spendingTool.handler({ from_month: month }, { env: e, auth: testAuth() }));
+		const answer = resultText(
+			await spendingTool.handler({ from_month: month }, { env: e, auth: testAuth() }),
+		);
 		console.info(`persona 1 spending answer: ${answer}`);
 		expect(answer).toMatch(/^Spending for .*: \$[\d,.]+ total\./);
 	});
@@ -144,13 +178,20 @@ describe.skipIf(!isSandbox)("Plaid Sandbox end to end", () => {
 		const item = (await listItems(env.DB)).find((i) => i.institution_id === "ins_109509")!;
 		await syncUntilHistorical(item.item_id);
 		const s = await stats(item.item_id);
-		console.info(`persona 2: ${item.institution_name}: ${s?.n} transactions ${s?.first}..${s?.last}, ${s?.categories} categories`);
+		console.info(
+			`persona 2: ${item.institution_name}: ${s?.n} transactions ${s?.first}..${s?.last}, ${s?.categories} categories`,
+		);
 		expect(s?.n).toBeGreaterThan(0);
 
 		// Spending across both banks over the whole imported range.
-		const all = await env.DB.prepare("SELECT MIN(date) AS a, MAX(date) AS b FROM bank_transactions").first<{ a: string; b: string }>();
+		const all = await env.DB.prepare(
+			"SELECT MIN(date) AS a, MAX(date) AS b FROM bank_transactions",
+		).first<{ a: string; b: string }>();
 		const answer = resultText(
-			await spendingTool.handler({ from_month: all!.b.slice(0, 7), to_month: all!.b.slice(0, 7) }, { env: e, auth: testAuth() }),
+			await spendingTool.handler(
+				{ from_month: all!.b.slice(0, 7), to_month: all!.b.slice(0, 7) },
+				{ env: e, auth: testAuth() },
+			),
 		);
 		console.info(`both banks, latest month: ${answer}`);
 	});
@@ -175,19 +216,28 @@ describe.skipIf(!isSandbox)("Plaid Sandbox end to end", () => {
 	it("Plaid accepts our Hosted Link request (new, with webhook) and an open session stays pending", async () => {
 		const result = await connectBankTool.handler(
 			{ mode: "new" },
-			{ env: { ...e, MCP_RESOURCE: "https://jarvis-sandbox-test.invalid/mcp" }, auth: testAuth() },
+			{
+				env: { ...e, MCP_RESOURCE: "https://jarvis-sandbox-test.invalid/mcp" },
+				auth: testAuth(),
+			},
 		);
 		expect(result.isError).toBeUndefined();
 		expect(telegram[telegram.length - 1]).toMatch(/href="https:\/\/[^"]+plaid\.com\//);
-		const session = await env.DB.prepare("SELECT link_token_hash FROM bank_link_sessions").first<{ link_token_hash: string }>();
+		const session = await env.DB.prepare(
+			"SELECT link_token_hash FROM bank_link_sessions",
+		).first<{ link_token_hash: string }>();
 		await completeLink(e, session!.link_token_hash);
-		const row = await env.DB.prepare("SELECT status FROM bank_link_sessions").first<{ status: string }>();
+		const row = await env.DB.prepare("SELECT status FROM bank_link_sessions").first<{
+			status: string;
+		}>();
 		expect(row?.status).toBe("pending");
 	});
 
 	it("broken login → Jarvis marks it and Plaid accepts the update-mode reconnect link", async () => {
 		const item = (await listItems(env.DB)).find((i) => i.institution_id === "ins_109509")!;
-		await sandboxCall("/sandbox/item/reset_login", { access_token: await accessTokenFor(env, item) });
+		await sandboxCall("/sandbox/item/reset_login", {
+			access_token: await accessTokenFor(env, item),
+		});
 		sent.push({ kind: "sync_start", itemId: item.item_id });
 		await drain();
 		expect((await getItem(env.DB, item.item_id))?.status).toBe("login_required");

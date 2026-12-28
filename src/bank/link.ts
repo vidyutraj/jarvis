@@ -34,7 +34,14 @@ import {
 
 type LinkEnv = Pick<
 	Env,
-	"DB" | "BANK_JOBS" | "JARVIS_SECRET_KEY" | "PLAID_CLIENT_ID" | "PLAID_SECRET" | "PLAID_ENV" | "TELEGRAM_BOT_TOKEN" | "TELEGRAM_CHAT_ID"
+	| "DB"
+	| "BANK_JOBS"
+	| "JARVIS_SECRET_KEY"
+	| "PLAID_CLIENT_ID"
+	| "PLAID_SECRET"
+	| "PLAID_ENV"
+	| "TELEGRAM_BOT_TOKEN"
+	| "TELEGRAM_CHAT_ID"
 >;
 
 async function notify(env: LinkEnv, html: string): Promise<void> {
@@ -56,8 +63,14 @@ async function setSessionStatus(
 		.run();
 }
 
-export async function completeLink(env: LinkEnv, linkTokenHash: string, now = new Date()): Promise<void> {
-	const session = await env.DB.prepare("SELECT * FROM bank_link_sessions WHERE link_token_hash = ?")
+export async function completeLink(
+	env: LinkEnv,
+	linkTokenHash: string,
+	now = new Date(),
+): Promise<void> {
+	const session = await env.DB.prepare(
+		"SELECT * FROM bank_link_sessions WHERE link_token_hash = ?",
+	)
 		.bind(linkTokenHash)
 		.first<LinkSessionRow>();
 	if (!session || session.status !== "pending") return;
@@ -71,7 +84,8 @@ export async function completeLink(env: LinkEnv, linkTokenHash: string, now = ne
 
 	const result = await getLinkToken(env, linkToken);
 	if (!result.ok) {
-		if (isTransientPlaidFailure(result)) throw new RetryLater("Plaid /link/token/get unavailable.");
+		if (isTransientPlaidFailure(result))
+			throw new RetryLater("Plaid /link/token/get unavailable.");
 		// Session data is kept only ~6 hours after the session ends; past that it's gone.
 		if (expired) await setSessionStatus(env.DB, linkTokenHash, "expired", null);
 		return;
@@ -82,7 +96,8 @@ export async function completeLink(env: LinkEnv, linkTokenHash: string, now = ne
 		(s) => s.finished_at || (s.results?.item_add_results?.length ?? 0) > 0 || s.exit,
 	);
 	const linkSessionId = finished[finished.length - 1]?.link_session_id ?? null;
-	if (linkSessionId) console.log(`Hosted Link session finished: link_session_id=${linkSessionId}`);
+	if (linkSessionId)
+		console.log(`Hosted Link session finished: link_session_id=${linkSessionId}`);
 	if (finished.length === 0) {
 		if (expired) await setSessionStatus(env.DB, linkTokenHash, "expired", null);
 		return; // still open; the webhook or the next hourly check will come back
@@ -117,23 +132,33 @@ async function completeUpdateMode(env: LinkEnv, itemId: string): Promise<void> {
 	if (accounts.ok) await env.DB.batch(accountStatements(env.DB, itemId, accounts.data.accounts));
 	await enqueue(env, { kind: "sync_start", itemId });
 	if (previous !== "ok") {
-		await notify(env, `<b>Bank connection</b>\n\n${escapeTelegramHtml(itemDisplayName(item))} is reconnected. Catching up on transactions now.`);
+		await notify(
+			env,
+			`<b>Bank connection</b>\n\n${escapeTelegramHtml(itemDisplayName(item))} is reconnected. Catching up on transactions now.`,
+		);
 	}
 }
 
 /** Exported for the Sandbox end-to-end test (which creates public tokens without Link). */
-export async function addItem(env: LinkEnv, publicToken: string, hintedInstitutionId: string | null): Promise<void> {
+export async function addItem(
+	env: LinkEnv,
+	publicToken: string,
+	hintedInstitutionId: string | null,
+): Promise<void> {
 	const exchanged = await exchangePublicToken(env, publicToken);
 	if (!exchanged.ok) {
-		if (isTransientPlaidFailure(exchanged)) throw new RetryLater("Plaid token exchange unavailable.");
+		if (isTransientPlaidFailure(exchanged))
+			throw new RetryLater("Plaid token exchange unavailable.");
 		console.error("Public token exchange failed; this bank wasn't added.");
 		return;
 	}
 	const { access_token: accessToken, item_id: itemId } = exchanged.data;
 
 	const accounts = await getAccounts(env, accessToken);
-	if (!accounts.ok && isTransientPlaidFailure(accounts)) throw new RetryLater("Plaid /accounts/get unavailable.");
-	const institutionId = (accounts.ok ? accounts.data.item.institution_id : null) ?? hintedInstitutionId;
+	if (!accounts.ok && isTransientPlaidFailure(accounts))
+		throw new RetryLater("Plaid /accounts/get unavailable.");
+	const institutionId =
+		(accounts.ok ? accounts.data.item.institution_id : null) ?? hintedInstitutionId;
 
 	// Duplicate guard (ITEM-001/011): a second live Item at the same bank is billed separately
 	// and uses a Free Trial connection, so remove the new one and keep the existing one.
@@ -145,7 +170,10 @@ export async function addItem(env: LinkEnv, publicToken: string, hintedInstituti
 			.first<{ item_id: string; institution_name: string | null }>();
 		if (existing) {
 			const removed = await removeItem(env, accessToken);
-			if (!removed.ok) console.error("Couldn't remove a duplicate bank connection; remove it in the Plaid Dashboard.");
+			if (!removed.ok)
+				console.error(
+					"Couldn't remove a duplicate bank connection; remove it in the Plaid Dashboard.",
+				);
 			await notify(
 				env,
 				`<b>Bank connection</b>\n\n${escapeTelegramHtml(itemDisplayName(existing))} was already connected, so I removed the duplicate. ` +
@@ -166,7 +194,13 @@ export async function addItem(env: LinkEnv, publicToken: string, hintedInstituti
 		env.DB.prepare(
 			`INSERT INTO bank_items (item_id, access_token_enc, institution_id, institution_name, data_version)
 			VALUES (?, ?, ?, ?, ?) ON CONFLICT(item_id) DO NOTHING`,
-		).bind(itemId, await encryptAccessToken(env, accessToken), institutionId, institutionName, DATA_VERSION),
+		).bind(
+			itemId,
+			await encryptAccessToken(env, accessToken),
+			institutionId,
+			institutionName,
+			DATA_VERSION,
+		),
 		...(accounts.ok ? accountStatements(env.DB, itemId, accounts.data.accounts) : []),
 	]);
 	// Always (re)start the sync: a retried job may have stored the Item but failed before this.
@@ -187,6 +221,10 @@ function describeAccounts(accounts: PlaidAccount[]): string {
 	return ` (${escapeTelegramHtml(names.join(", "))})`;
 }
 
-function accountStatements(db: D1Database, itemId: string, accounts: PlaidAccount[]): D1PreparedStatement[] {
+function accountStatements(
+	db: D1Database,
+	itemId: string,
+	accounts: PlaidAccount[],
+): D1PreparedStatement[] {
 	return accounts.map((a) => accountUpsert(db, itemId, a));
 }

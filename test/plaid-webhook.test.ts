@@ -14,8 +14,20 @@ async function signingSetup() {
 		"verify",
 	])) as CryptoKeyPair;
 	const jwk = (await crypto.subtle.exportKey("jwk", pair.publicKey)) as JsonWebKey;
-	const key = { alg: "ES256", crv: jwk.crv, kid: KID, kty: jwk.kty, use: "sig", x: jwk.x, y: jwk.y, created_at: 1, expired_at: null };
-	const api = mockApis({ "/webhook_verification_key/get": () => jsonResponse({ key, request_id: "r" }) });
+	const key = {
+		alg: "ES256",
+		crv: jwk.crv,
+		kid: KID,
+		kty: jwk.kty,
+		use: "sig",
+		x: jwk.x,
+		y: jwk.y,
+		created_at: 1,
+		expired_at: null,
+	};
+	const api = mockApis({
+		"/webhook_verification_key/get": () => jsonResponse({ key, request_id: "r" }),
+	});
 	return { privateKey: pair.privateKey, api };
 }
 
@@ -36,7 +48,12 @@ async function signedRequest(
 }
 
 const syncBody = JSON.stringify(
-	{ webhook_type: "TRANSACTIONS", webhook_code: "SYNC_UPDATES_AVAILABLE", item_id: "item-1", environment: "sandbox" },
+	{
+		webhook_type: "TRANSACTIONS",
+		webhook_code: "SYNC_UPDATES_AVAILABLE",
+		item_id: "item-1",
+		environment: "sandbox",
+	},
 	null,
 	2,
 );
@@ -63,13 +80,20 @@ describe("Plaid webhook receiver", () => {
 		const { privateKey } = await signingSetup();
 		const { env, sent } = bankEnv();
 
-		const unsigned = new Request("https://jarvis.test/plaid/webhook", { method: "POST", body: syncBody });
+		const unsigned = new Request("https://jarvis.test/plaid/webhook", {
+			method: "POST",
+			body: syncBody,
+		});
 		expect((await handlePlaidWebhook(unsigned, env)).status).toBe(401);
 
-		const tampered = await signedRequest(privateKey, syncBody, { hashOf: syncBody.replace("item-1", "item-2") });
+		const tampered = await signedRequest(privateKey, syncBody, {
+			hashOf: syncBody.replace("item-1", "item-2"),
+		});
 		expect((await handlePlaidWebhook(tampered, env)).status).toBe(401);
 
-		const old = await signedRequest(privateKey, syncBody, { iat: Math.floor(Date.now() / 1000) - 6 * 60 });
+		const old = await signedRequest(privateKey, syncBody, {
+			iat: Math.floor(Date.now() / 1000) - 6 * 60,
+		});
 		expect((await handlePlaidWebhook(old, env)).status).toBe(401);
 
 		const hsToken = await new SignJWT({ request_body_sha256: await sha256Hex(syncBody) })
@@ -101,7 +125,9 @@ describe("Plaid webhook receiver", () => {
 		vi.spyOn(console, "error").mockImplementation(() => {});
 		vi.spyOn(globalThis, "fetch").mockRejectedValue(new TypeError("network"));
 		const { env } = bankEnv();
-		expect((await handlePlaidWebhook(await signedRequest(privateKey, syncBody), env)).status).toBe(503);
+		expect(
+			(await handlePlaidWebhook(await signedRequest(privateKey, syncBody), env)).status,
+		).toBe(503);
 	});
 
 	it("turns SESSION_FINISHED into a link job keyed by the token's hash, never the token", async () => {
@@ -117,7 +143,9 @@ describe("Plaid webhook receiver", () => {
 			environment: "sandbox",
 		});
 		await handlePlaidWebhook(await signedRequest(privateKey, body), env);
-		expect(sent).toEqual([{ kind: "complete_link", linkTokenHash: await sha256Hex("link-sandbox-abc") }]);
+		expect(sent).toEqual([
+			{ kind: "complete_link", linkTokenHash: await sha256Hex("link-sandbox-abc") },
+		]);
 		expect(JSON.stringify(sent)).not.toContain("public-sandbox");
 	});
 
@@ -134,6 +162,13 @@ describe("Plaid webhook receiver", () => {
 		await handlePlaidWebhook(await signedRequest(privateKey, item), env);
 		const prod = syncBody.replace('"sandbox"', '"production"');
 		await handlePlaidWebhook(await signedRequest(privateKey, prod), env);
-		expect(sent).toEqual([{ kind: "item_event", itemId: "item-1", code: "ERROR", errorCode: "ITEM_LOGIN_REQUIRED" }]);
+		expect(sent).toEqual([
+			{
+				kind: "item_event",
+				itemId: "item-1",
+				code: "ERROR",
+				errorCode: "ITEM_LOGIN_REQUIRED",
+			},
+		]);
 	});
 });

@@ -32,7 +32,7 @@ export const exampleTool = defineTool({
 ### Rules
 
 - **Description:** be specific. Say when to use the tool, how it differs from similar tools, and how to clean up spoken input before calling. Claude chooses tools from this text alone.
-- **Schema:** use `z.object`. Give every field `.describe()` and sensible limits (`.min`, `.max`, `.trim`, enums). Never accept unbounded strings.
+- **Schema:** use `z.object`. Give every field `.describe()` and sensible limits (`.min`, `.max`, `.trim`, enums). Never accept unbounded strings. Calendar tools take their date, time and find-event inputs from `src/tools/calendar-common.ts` (`dateField`, `timeField`, `findEventFields`).
 - **Dynamic descriptions:** `description` can be a function of the `ToolContext`, evaluated per request (e.g. to include today's date, see `dateContext()` in `src/tools/calendar-common.ts`).
 - **Annotations:** set `annotations: { readOnlyHint: true }` on tools that only read, so Claude groups them sensibly.
 - **Replies:** use only `speak()` and `speakError()`. One or two short sentences that sound natural spoken aloud: no markdown, IDs, URLs, stack traces or raw API errors.

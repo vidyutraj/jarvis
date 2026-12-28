@@ -12,7 +12,7 @@ A personal voice assistant. I talk to Claude in the Claude app's voice mode, and
 - **Lean.** On-demand features over constant notifications.
 - **Spoken output.** Every tool result is read aloud, so replies are short and natural to say.
 - **Never send email.** Gmail may only ever get search, read and create-draft tools. I review and send drafts myself.
-- **Public repo.** Secrets, personal details and unfixed security holes stay out of code, docs and issues.
+- **Public repo.** Secrets, personal details and unfixed security holes stay out of docs and issues, and secrets stay out of code.
 
 ## Architecture
 
@@ -52,7 +52,7 @@ A personal voice assistant. I talk to Claude in the Claude app's voice mode, and
 
 ### Calendar
 
-- **Jarvis over the phone's calendar.** Claude on iPhone can also use the device calendar, so tool names start with `jarvis_` and their descriptions tell Claude to prefer them.
+- **Jarvis over the phone's calendar.** Claude on iPhone can also use the device calendar, so tool names start with `jarvis_` and their descriptions tell Claude to prefer them. My "Instructions for Claude" setting in the Claude app says the same.
 - **Calendars are matched by name, live from Google.** Matching ignores case, spaces, punctuation and a trailing "calendar", because speech-to-text varies. No calendar IDs are stored. The default calendar, nicknames and calendars that get automatic Meet links are settings in `wrangler.jsonc`.
 - **Dates.** Tool descriptions include today's date and time zone, so Claude can work out "next Thursday". Times go to Google as wall-clock time plus an IANA time zone, so Google handles daylight saving. Every change is read back with its full date and time.
 - **Finding events.** By words in the title, on the given day or in the next 31 days, on calendars I can edit. If different events match, Jarvis lists them and asks which one.

@@ -4,7 +4,7 @@
  * "Spending" = purchases minus refunds (Plaid's sign: positive = money out),
  * excluding money that only moves between accounts or isn't spending:
  * transfers, loan and credit-card payments, loan disbursements and income.
- * Excluding LOAN_PAYMENTS is what stops a PNC → Barclays card payment from
+ * Excluding LOAN_PAYMENTS is what stops paying off a credit card from
  * being counted on top of the card purchases it pays for.
  *
  * Categories are Plaid's personal_finance_category v2 primaries (TXN-006).

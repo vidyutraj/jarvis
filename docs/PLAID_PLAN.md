@@ -26,7 +26,7 @@ Built as a feature of Jarvis rather than a separate app, at the owner's request.
 | Sandbox keys in `.dev.vars`, added by the owner (GUIDE-021)   | verified: Sandbox requests succeed                                                                |
 | Production secrets set with `wrangler secret put`             | reported_done: production connections work                                                        |
 | Production access, with Transactions enabled                  | verified in the Plaid dashboard, 2026-11-01                                                       |
-| Company profile, latest Plaid MSA and Link customization      | reported_done: the owner's banks appear and connect in production (OAUTH-008, PITFALL-002)        |
+| Company profile, latest Plaid MSA and Link customization | cannot_verify through the tools. Inferred done, because the owner's banks connect in production. If a bank is ever missing from Link without an error, check here first (OAUTH-008, PITFALL-002) |
 | Bank sign-in through Hosted Link                              | reported_done by the owner                                                                        |
 | Redirect URI                                                  | not_applicable: Hosted Link handles the OAuth redirect, tested with Platypus OAuth Bank           |
 | Dashboard webhooks                                            | not_applicable: the webhook URL is set on each Link token (TASK-003)                              |

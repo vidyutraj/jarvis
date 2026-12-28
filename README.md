@@ -76,7 +76,7 @@ cp .dev.vars.example .dev.vars
 ### 3. Set up Google sign-in
 
 1. In the [Google Cloud console](https://console.cloud.google.com/), create a project and enable the **Google Calendar API**.
-2. Set up the OAuth consent screen (External) with the scopes `calendar.calendarlist.readonly` and `calendar.events`, then publish it. In testing mode, Google ends your sign-in every 7 days. Google shows an "unverified app" warning when you sign in, which is expected for a personal app.
+2. Set up the OAuth consent screen (External) with the scopes `calendar.calendarlist.readonly` and `calendar.events`, and add your own email as a test user. You'll publish it after deploying.
 3. Create an OAuth client of type **Web application** with these redirect URIs:
     - `http://localhost:8787/callback`
     - `https://voice-assistant.<your-subdomain>.workers.dev/callback`
@@ -116,7 +116,8 @@ In another terminal, run `npx @modelcontextprotocol/inspector@latest`, choose St
     npm run deploy
     ```
 
-5. In Claude, add a custom connector with your `/mcp` URL. Leave the OAuth client ID and secret empty, then sign in.
+5. Back on Google's consent screen, set the home page to `https://voice-assistant.<your-subdomain>.workers.dev/` and the privacy policy to the same address with `/privacy`, then publish the app. In testing mode, Google ends your sign-in every 7 days. Google shows an "unverified app" warning when you sign in, which is expected for a personal app.
+6. In Claude, add a custom connector with your `/mcp` URL. Leave the OAuth client ID and secret empty, then sign in.
 
 ## Development
 

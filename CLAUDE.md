@@ -53,7 +53,7 @@ Keep this file concise. Background belongs in PROJECT_CONTEXT.md.
 
 ### Issue tracker
 
-Issues and specs live in GitHub Issues on `vidyutraj/jarvis` (public repo: never put secrets, personal data or unfixed security holes in issues, code or docs). See `docs/agents/issue-tracker.md`.
+Issues and specs live in GitHub Issues on `vidyutraj/jarvis` (public repo: never put secrets, personal data or unfixed security holes in issues or docs). See `docs/agents/issue-tracker.md`.
 
 ### Triage labels
 

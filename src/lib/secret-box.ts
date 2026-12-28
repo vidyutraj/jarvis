@@ -5,12 +5,8 @@
  * decrypt a stored bank token or vice versa.
  */
 
-type KeyPurpose =
-	| "plaid-access-token"
-	| "plaid-link-token"
-	| "spending-link"
-	| "google-refresh-token"
-	| "ask-history";
+/** Keys are derived from these names: renaming one makes everything stored under it unreadable. */
+type KeyPurpose = "plaid-access-token" | "plaid-link-token" | "spending-link";
 
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();

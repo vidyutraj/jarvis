@@ -197,6 +197,21 @@ describe("OAuth-protected MCP server", () => {
 		expect((await callPing("not-a-real-token")).status).toBe(401);
 	});
 
+	it("has no /ask endpoint, even with a bearer key", async () => {
+		const fetchSpy = vi.spyOn(globalThis, "fetch");
+		const response = await worker("/ask", {
+			method: "POST",
+			headers: {
+				"Content-Type": "application/json",
+				Authorization: "Bearer test-ask-key-0123456789abcdefghijklmnop",
+			},
+			body: JSON.stringify({ text: "What's on my calendar today?" }),
+		});
+
+		expect(response.status).toBe(404);
+		expect(fetchSpy).not.toHaveBeenCalled();
+	});
+
 	it("lets the allowed account sign in and use tools", async () => {
 		fakeGoogle({ email: "owner@example.com" });
 

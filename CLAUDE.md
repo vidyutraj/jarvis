@@ -34,6 +34,10 @@ A personal voice assistant: the user talks to Claude in the Claude app's voice m
 
 Test new tools locally with MCP Inspector before deploying: `npx @modelcontextprotocol/inspector@latest`, then Streamable HTTP and `http://localhost:8787/mcp`. Connecting opens Jarvis's consent page, then Google sign-in (`.dev.vars` needs the Google secrets and `MCP_RESOURCE=http://localhost:8787/mcp`).
 
+## Branches
+
+When work needs a new branch, propose a name and ask the user. Once they agree, create and switch to it yourself; don't leave the git commands to them.
+
 ## Keeping docs current
 
 Whenever we make a design decision, finish a phase, add a tool or change a convention, update in the same commit:
@@ -42,5 +46,19 @@ Whenever we make a design decision, finish a phase, add a tool or change a conve
 - `CLAUDE.md`: rules and commands only
 
 Keep this file concise. Background belongs in PROJECT_CONTEXT.md.
+
+## Agent skills
+
+### Issue tracker
+
+Issues and specs live in GitHub Issues on `vidyutraj/jarvis` (public repo: never include secrets, personal data or unfixed security holes). See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+The five default labels: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/agents/domain.md`.
 
 @AGENTS.md

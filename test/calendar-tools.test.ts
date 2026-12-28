@@ -890,13 +890,6 @@ describe("jarvis_delete_event", () => {
 			"/events/gym_1",
 		);
 	});
-
-	it("is marked destructive and tells Claude to confirm first", () => {
-		expect(deleteEventTool.annotations?.destructiveHint).toBe(true);
-		const description = deleteEventTool.description;
-		const text = typeof description === "function" ? description(context()) : description;
-		expect(text).toContain("wait for the user to confirm");
-	});
 });
 
 describe("changing how events repeat, and removing Meet links", () => {

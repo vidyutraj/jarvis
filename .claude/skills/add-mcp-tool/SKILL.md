@@ -60,4 +60,4 @@ Add it to the `tools` array in `src/tools/index.ts`.
 
 1. `npm run type-check`, `npm run lint` and `npm test` all pass.
 2. Run `npm run dev` and try the tool in MCP Inspector: `npx @modelcontextprotocol/inspector@latest`, Streamable HTTP, `http://localhost:8787/mcp`.
-3. Update `docs/PROJECT_CONTEXT.md` (features, roadmap status, decisions) in the same commit. Update `CLAUDE.md` only if a rule or command changed.
+3. In the same commit, add the tool to the README's tool list and update `docs/PROJECT_CONTEXT.md` (decisions, open work). Update `CLAUDE.md` only if a rule or command changed.

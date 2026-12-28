@@ -1,4 +1,4 @@
--- Bank feed (Plaid). See docs/PROJECT_CONTEXT.md ("Bank integration") and PLAID_PLAN.md.
+-- Bank feed (Plaid). See docs/PROJECT_CONTEXT.md ("Bank") and docs/PLAID_PLAN.md.
 
 -- One row per bank login ("Item"). The access token is AES-GCM encrypted with a key
 -- derived from the JARVIS_SECRET_KEY Worker secret, and is '' once the Item is revoked.

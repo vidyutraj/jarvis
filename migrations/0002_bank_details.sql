@@ -1,5 +1,5 @@
 -- Richer transaction detail (raw bank text, time, location, merchant, counterparties)
--- and cached account balances from /accounts/get. See PLAID_PLAN.md, round 3.
+-- and cached account balances from /accounts/get. See docs/PLAID_PLAN.md.
 
 ALTER TABLE bank_transactions ADD COLUMN original_description TEXT;
 ALTER TABLE bank_transactions ADD COLUMN datetime TEXT;

@@ -8,10 +8,10 @@ describe("tool list", () => {
 		const names = tools.map((tool) => tool.name);
 		expect(names).toContain("jarvis_delete_event");
 
-		expect(names.filter((name) => /send|forward|reply/i.test(name))).toEqual([]);
-		// Gmail tools may only ever search, read or create drafts.
-		const mailTools = names.filter((name) => /mail/i.test(name));
-		expect(mailTools.filter((name) => !/search|read|draft/i.test(name))).toEqual([]);
+		// Gmail may only ever get search, read and create-draft tools. List each one here when it's added.
+		const allowedMailTools: string[] = [];
+		const mailOrSendTools = names.filter((name) => /mail|send|forward|reply|draft/i.test(name));
+		expect(mailOrSendTools).toEqual(allowedMailTools);
 	});
 
 	it("marks the delete tool as destructive and tells Claude to confirm first", () => {

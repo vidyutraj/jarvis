@@ -57,9 +57,7 @@ const inputSchema = z.object({
 		.describe("true to add a Google Meet link, false to remove it."),
 	repeat: repeatSchema
 		.optional()
-		.describe(
-			"Make the event repeat, or replace how it repeats. Applies to the whole series.",
-		),
+		.describe("Make the event repeat, or replace how it repeats. Applies to the whole series."),
 	stop_repeating: z
 		.boolean()
 		.optional()
@@ -181,7 +179,12 @@ async function chooseTarget(
 	if (args.stop_repeating && !isSeries) {
 		return { ok: false, reply: `"${event.title}" doesn't repeat.` };
 	}
-	return { ok: true, event, isSeries, isOccurrence: Boolean(event.recurringEventId) && !isSeries };
+	return {
+		ok: true,
+		event,
+		isSeries,
+		isOccurrence: Boolean(event.recurringEventId) && !isSeries,
+	};
 }
 
 /** Moves the event to the named calendar, if one was given and it isn't there already. */
@@ -192,7 +195,12 @@ async function moveIfAsked(
 	target: Target,
 	calendarName: string | undefined,
 ): Promise<{ ok: true; event: CalendarEvent; calendar: Calendar; moved: boolean } | Failure> {
-	const unmoved = { ok: true, event: target.event, calendar: found.calendar, moved: false } as const;
+	const unmoved = {
+		ok: true,
+		event: target.event,
+		calendar: found.calendar,
+		moved: false,
+	} as const;
 	if (!calendarName) return unmoved;
 	const destination = resolveCalendar(
 		found.calendars,

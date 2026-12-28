@@ -137,7 +137,10 @@ export async function verifyPageToken(
 	let signatureBytes: Uint8Array;
 	try {
 		signatureBytes = fromBase64(
-			signature.replaceAll("-", "+").replaceAll("_", "/").padEnd(Math.ceil(signature.length / 4) * 4, "="),
+			signature
+				.replaceAll("-", "+")
+				.replaceAll("_", "/")
+				.padEnd(Math.ceil(signature.length / 4) * 4, "="),
 		);
 	} catch {
 		return false;

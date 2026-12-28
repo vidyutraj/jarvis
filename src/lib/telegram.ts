@@ -1,7 +1,6 @@
 const TELEGRAM_API_BASE = "https://api.telegram.org";
 const REQUEST_TIMEOUT_MS = 10_000;
 
-
 export type TelegramSendResult =
 	| { ok: true }
 	| { ok: false; reason: "not_configured" | "rejected" | "unreachable" };

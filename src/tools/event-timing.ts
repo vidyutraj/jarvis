@@ -145,7 +145,5 @@ export function daysBetween(start: string, end: string): number {
 /** A timed event's length, or undefined for an all-day event. */
 function lengthInMinutes(event: CalendarEvent): number | undefined {
 	if (event.start.allDay || event.end.allDay) return undefined;
-	return Math.round(
-		(Date.parse(event.end.dateTime) - Date.parse(event.start.dateTime)) / 60_000,
-	);
+	return Math.round((Date.parse(event.end.dateTime) - Date.parse(event.start.dateTime)) / 60_000);
 }

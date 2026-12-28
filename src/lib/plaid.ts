@@ -85,7 +85,14 @@ async function plaidPost<T>(
 			`Plaid ${path} returned HTTP ${response.status}: ${errorType ?? "?"}/${errorCode ?? "?"} request_id=${requestId ?? "none"}`,
 		);
 		if (errorType && errorCode) {
-			return { ok: false, reason: "api_error", status: response.status, errorType, errorCode, requestId };
+			return {
+				ok: false,
+				reason: "api_error",
+				status: response.status,
+				errorType,
+				errorCode,
+				requestId,
+			};
 		}
 		return { ok: false, reason: "bad_response", status: response.status, requestId };
 	}
@@ -205,7 +212,10 @@ interface PlaidItem {
 	error?: { error_code?: string } | null;
 }
 
-export function getItem(env: PlaidEnv, accessToken: string): Promise<PlaidResult<{ item: PlaidItem }>> {
+export function getItem(
+	env: PlaidEnv,
+	accessToken: string,
+): Promise<PlaidResult<{ item: PlaidItem }>> {
 	return plaidPost(env, "/item/get", { access_token: accessToken });
 }
 
@@ -286,12 +296,14 @@ export interface PlaidTransaction {
 		lon?: number | null;
 		store_number?: string | null;
 	} | null;
-	counterparties?: {
-		name?: string | null;
-		type?: string | null;
-		website?: string | null;
-		confidence_level?: string | null;
-	}[] | null;
+	counterparties?:
+		| {
+				name?: string | null;
+				type?: string | null;
+				website?: string | null;
+				confidence_level?: string | null;
+		  }[]
+		| null;
 	transaction_code?: string | null;
 	check_number?: string | null;
 }

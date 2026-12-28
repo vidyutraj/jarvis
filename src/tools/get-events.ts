@@ -30,9 +30,7 @@ export const getEventsTool = defineTool({
 		`relative days to an exact date. Reads all the calendars shown in the user's Google Calendar unless ` +
 		`they name one. Returns a compact list; summarise it naturally and briefly when speaking.`,
 	inputSchema: z.object({
-		date: dateField
-			.optional()
-			.describe("First day to check, YYYY-MM-DD. Defaults to today."),
+		date: dateField.optional().describe("First day to check, YYYY-MM-DD. Defaults to today."),
 		days: z
 			.number()
 			.int()

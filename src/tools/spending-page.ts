@@ -32,7 +32,10 @@ export const spendingPageTool = defineTool({
 			`<b>Your spending page</b>\n\n<a href="${escapeTelegramHtml(link)}">Open spending by category and month</a>\n` +
 				`The link works for ${PAGE_LINK_MINUTES} minutes.`,
 		);
-		if (!sent.ok) return speakError("I couldn't send the link to Telegram. Try again in a moment.");
-		return speak(`I sent your spending page to Telegram. The link works for ${PAGE_LINK_MINUTES} minutes.`);
+		if (!sent.ok)
+			return speakError("I couldn't send the link to Telegram. Try again in a moment.");
+		return speak(
+			`I sent your spending page to Telegram. The link works for ${PAGE_LINK_MINUTES} minutes.`,
+		);
 	},
 });

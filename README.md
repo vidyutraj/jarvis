@@ -27,20 +27,20 @@ flowchart LR
 
 ## Tools
 
-| Tool                    | What it does                                                                                                                       |
-| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `save_note`             | Tidies a spoken idea into a note and sends it to Telegram                                                                          |
-| `jarvis_add_event`      | Adds an event, one-off or repeating, optionally with a Google Meet link                                                            |
-| `jarvis_update_event`   | Changes an event: time, day, title, location, notes, calendar, Meet link or how it repeats                                         |
-| `jarvis_delete_event`   | Deletes an event, after Claude confirms which one                                                                                  |
-| `jarvis_get_events`     | Looks up what's on the calendar for a day or up to a week                                                                          |
-| `jarvis_list_calendars` | Lists the available Google calendars                                                                                               |
-| `jarvis_connect_bank`   | Connects a bank or card, or repairs a broken connection, through a Plaid link sent to Telegram                                     |
-| `jarvis_spending`       | Totals spending for a period by category, merchant, subcategory or month                                                           |
-| `jarvis_spending_page`  | Sends a short-lived link to a page of spending by category and month                                                               |
-| `jarvis_transactions`   | Finds individual transactions by date, text, category, account, amount or direction                                                |
-| `jarvis_accounts`       | Lists connected accounts with balances, history range and connection health                                                        |
-| `ping`                  | Checks that the server is reachable                                                                                                |
+| Tool                    | What it does                                                                                   |
+| ----------------------- | ---------------------------------------------------------------------------------------------- |
+| `save_note`             | Tidies a spoken idea into a note and sends it to Telegram                                      |
+| `jarvis_add_event`      | Adds an event, one-off or repeating, optionally with a Google Meet link                        |
+| `jarvis_update_event`   | Changes an event: time, day, title, location, notes, calendar, Meet link or how it repeats     |
+| `jarvis_delete_event`   | Deletes an event, after Claude confirms which one                                              |
+| `jarvis_get_events`     | Looks up what's on the calendar for a day or up to a week                                      |
+| `jarvis_list_calendars` | Lists the available Google calendars                                                           |
+| `jarvis_connect_bank`   | Connects a bank or card, or repairs a broken connection, through a Plaid link sent to Telegram |
+| `jarvis_spending`       | Totals spending for a period by category, merchant, subcategory or month                       |
+| `jarvis_spending_page`  | Sends a short-lived link to a page of spending by category and month                           |
+| `jarvis_transactions`   | Finds individual transactions by date, text, category, account, amount or direction            |
+| `jarvis_accounts`       | Lists connected accounts with balances, history range and connection health                    |
+| `ping`                  | Checks that the server is reachable                                                            |
 
 ## Security design
 

@@ -37,7 +37,6 @@ export const SPENDING_CATEGORIES = [
 	"UNCATEGORIZED",
 ] as const;
 
-
 const LABELS: Partial<Record<string, string>> = {
 	GENERAL_MERCHANDISE: "Shopping",
 	GENERAL_SERVICES: "Services",
@@ -150,14 +149,26 @@ export async function bankStatus(db: D1Database): Promise<BankStatusSummary> {
 		.prepare(
 			"SELECT institution_name, status, historical_complete, last_synced_at FROM bank_items WHERE status != 'revoked'",
 		)
-		.all<{ institution_name: string | null; status: string; historical_complete: number; last_synced_at: string | null }>();
+		.all<{
+			institution_name: string | null;
+			status: string;
+			historical_complete: number;
+			last_synced_at: string | null;
+		}>();
 	const name = (n: string | null) => n?.trim() || "your bank";
 	return {
 		connected: results.length,
-		importing: results.filter((r) => !r.historical_complete).map((r) => name(r.institution_name)),
-		needsReconnect: results.filter((r) => r.status === "login_required").map((r) => name(r.institution_name)),
+		importing: results
+			.filter((r) => !r.historical_complete)
+			.map((r) => name(r.institution_name)),
+		needsReconnect: results
+			.filter((r) => r.status === "login_required")
+			.map((r) => name(r.institution_name)),
 		lastSyncedAt: results.reduce<string | null>(
-			(latest, r) => (r.last_synced_at && (!latest || r.last_synced_at > latest) ? r.last_synced_at : latest),
+			(latest, r) =>
+				r.last_synced_at && (!latest || r.last_synced_at > latest)
+					? r.last_synced_at
+					: latest,
 			null,
 		),
 	};
@@ -171,8 +182,18 @@ export function speakDollars(amount: number): string {
 }
 
 const MONTH_NAMES = [
-	"January", "February", "March", "April", "May", "June",
-	"July", "August", "September", "October", "November", "December",
+	"January",
+	"February",
+	"March",
+	"April",
+	"May",
+	"June",
+	"July",
+	"August",
+	"September",
+	"October",
+	"November",
+	"December",
 ];
 
 export function monthName(month: string): string {

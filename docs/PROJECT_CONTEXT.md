@@ -23,12 +23,12 @@ A personal voice assistant. I talk to Claude in the Claude app's voice mode, and
 - **Notifications:** a Telegram bot, chosen over SMS because it's free.
 - **Bank data:** Plaid. See [PLAID_PLAN.md](PLAID_PLAN.md).
 
-| Folder       | What's in it                                              |
-| ------------ | --------------------------------------------------------- |
-| `src/tools/` | One file per tool, plus helpers the calendar tools share  |
+| Folder       | What's in it                                                  |
+| ------------ | ------------------------------------------------------------- |
+| `src/tools/` | One file per tool, plus helpers the calendar tools share      |
 | `src/lib/`   | Clients for outside APIs, and date, repeat and crypto helpers |
-| `src/bank/`  | Bank connections, syncing, queries and the spending page  |
-| `src/auth/`  | Google sign-in, the allowed account and token refresh     |
+| `src/bank/`  | Bank connections, syncing, queries and the spending page      |
+| `src/auth/`  | Google sign-in, the allowed account and token refresh         |
 
 ## Decisions
 

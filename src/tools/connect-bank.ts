@@ -1,5 +1,11 @@
 import { z } from "zod";
-import { encryptLinkToken, listItems, matchItemsByName, accessTokenFor, itemDisplayName } from "../bank/store";
+import {
+	encryptLinkToken,
+	listItems,
+	matchItemsByName,
+	accessTokenFor,
+	itemDisplayName,
+} from "../bank/store";
 import { PLAID_WEBHOOK_PATH } from "../bank/webhook";
 import { createHostedLinkToken } from "../lib/plaid";
 import { speak, speakError } from "../lib/respond";
@@ -29,13 +35,17 @@ export const connectBankTool = defineTool({
 	inputSchema: z.object({
 		mode: z
 			.enum(["new", "reconnect"])
-			.describe("'new' to add a bank not yet connected; 'reconnect' to fix an existing connection."),
+			.describe(
+				"'new' to add a bank not yet connected; 'reconnect' to fix an existing connection.",
+			),
 		bank: z
 			.string()
 			.trim()
 			.max(60)
 			.optional()
-			.describe("The bank's name as the user said it, e.g. 'PNC' or 'Barclays'. Required for reconnect."),
+			.describe(
+				"The bank's name as the user said it, e.g. 'PNC' or 'Barclays'. Required for reconnect.",
+			),
 	}),
 	annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: true },
 	handler: async ({ mode, bank }, { env, auth }) => {
@@ -55,7 +65,10 @@ export const connectBankTool = defineTool({
 			}
 			const item = candidates[0]!;
 			const token = await accessTokenFor(env, item);
-			if (!token) return speakError("That connection can't be repaired, so connect the bank again as new.");
+			if (!token)
+				return speakError(
+					"That connection can't be repaired, so connect the bank again as new.",
+				);
 			accessToken = token;
 			itemId = item.item_id;
 		} else if (matches.length > 0) {
@@ -85,7 +98,12 @@ export const connectBankTool = defineTool({
 		await env.DB.prepare(
 			"INSERT OR IGNORE INTO bank_link_sessions (link_token_hash, link_token_enc, item_id, expires_at) VALUES (?, ?, ?, ?)",
 		)
-			.bind(await sha256Hex(linkToken), await encryptLinkToken(env, linkToken), itemId, expiration)
+			.bind(
+				await sha256Hex(linkToken),
+				await encryptLinkToken(env, linkToken),
+				itemId,
+				expiration,
+			)
 			.run();
 
 		const what = itemId ? "reconnect your bank" : "add a bank account";
@@ -95,7 +113,10 @@ export const connectBankTool = defineTool({
 				`own pages; Jarvis never sees your password. The link works for one hour.\n\n` +
 				`<a href="${escapeTelegramHtml(url)}">Open secure sign-in</a>`,
 		);
-		if (!sent.ok) return speakError("I couldn't send the sign-in link to Telegram. Try again in a moment.");
+		if (!sent.ok)
+			return speakError(
+				"I couldn't send the sign-in link to Telegram. Try again in a moment.",
+			);
 
 		return speak(
 			"I sent a secure sign-in link to your Telegram. Open it and sign in to your bank, and I'll message you when it's connected.",

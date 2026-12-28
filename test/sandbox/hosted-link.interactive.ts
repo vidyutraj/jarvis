@@ -28,9 +28,13 @@ describe.skipIf(!isSandbox)("Hosted Link in Sandbox (interactive)", () => {
 		const reply = await connectBankTool.handler({ mode: "new" }, { env: e, auth: testAuth() });
 		console.info(`tool reply: ${resultText(reply)}`);
 		expect(reply.isError).toBeUndefined();
-		const session = await env.DB.prepare("SELECT link_token_hash FROM bank_link_sessions").first<{ link_token_hash: string }>();
+		const session = await env.DB.prepare(
+			"SELECT link_token_hash FROM bank_link_sessions",
+		).first<{ link_token_hash: string }>();
 
-		const sealed = await env.DB.prepare("SELECT link_token_enc FROM bank_link_sessions").first<{ link_token_enc: string }>();
+		const sealed = await env.DB.prepare("SELECT link_token_enc FROM bank_link_sessions").first<{
+			link_token_enc: string;
+		}>();
 		const linkToken = (await decryptLinkToken(env, sealed!.link_token_enc))!;
 		let lastShape = "";
 		for (let i = 0; i < 30; i++) {
@@ -49,7 +53,9 @@ describe.skipIf(!isSandbox)("Hosted Link in Sandbox (interactive)", () => {
 			if (shape !== lastShape) console.info(`plaid sessions: ${shape}`);
 			lastShape = shape;
 			await completeLink(e, session!.link_token_hash);
-			const row = await env.DB.prepare("SELECT status, link_session_id FROM bank_link_sessions").first<{ status: string; link_session_id: string | null }>();
+			const row = await env.DB.prepare(
+				"SELECT status, link_session_id FROM bank_link_sessions",
+			).first<{ status: string; link_session_id: string | null }>();
 			if (row?.status !== "pending") {
 				console.info(`session ${row?.status}, link_session_id=${row?.link_session_id}`);
 				break;
@@ -61,16 +67,23 @@ describe.skipIf(!isSandbox)("Hosted Link in Sandbox (interactive)", () => {
 		console.info(`banks stored: ${items.map((i) => i.institution_name).join(", ") || "none"}`);
 		expect(items.length).toBeGreaterThan(0);
 
-		for (let round = 0; round < 10 && !(await listItems(env.DB)).every((i) => i.historical_complete); round++) {
+		for (
+			let round = 0;
+			round < 10 && !(await listItems(env.DB)).every((i) => i.historical_complete);
+			round++
+		) {
 			for (const item of items) sent.push({ kind: "sync_start", itemId: item.item_id });
 			for (let guard = 0; sent.length > 0 && guard < 100; guard++) {
 				const job = sent.shift() as BankJob;
 				if (job.kind === "sync_start") await startSync(e, job.itemId);
-				else if (job.kind === "sync_page") await syncPage(e, job.itemId, job.runId, job.step);
+				else if (job.kind === "sync_page")
+					await syncPage(e, job.itemId, job.runId, job.step);
 			}
 			await new Promise((r) => setTimeout(r, 4000));
 		}
-		const count = await env.DB.prepare("SELECT COUNT(*) AS n FROM bank_transactions").first<{ n: number }>();
+		const count = await env.DB.prepare("SELECT COUNT(*) AS n FROM bank_transactions").first<{
+			n: number;
+		}>();
 		console.info(`transactions imported: ${count?.n}`);
 		expect(count?.n).toBeGreaterThan(0);
 

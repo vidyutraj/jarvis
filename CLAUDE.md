@@ -19,18 +19,18 @@ A personal voice assistant: the user talks to Claude in the Claude app's voice m
 
 ## Commands
 
-| Command              | Purpose                                                                                                                     |
-| -------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `npm run dev`        | Local server at `http://localhost:8787/mcp`                                                                                 |
-| `npm test`           | Vitest in the Workers runtime                                                                                               |
-| `npm run test:sandbox` | Plaid Sandbox end-to-end tests (real Sandbox keys from `.dev.vars`) |
-| `npm run test:hosted-link` | Interactive: sends a Sandbox Hosted Link to Telegram and waits for you to finish it |
-| `npm run type-check` | TypeScript for `src/` and `test/`                                                                                           |
-| `npm run lint`       | oxlint                                                                                                                      |
-| `npm run format`     | oxfmt, on every file                                                                                                        |
-| `npm run deploy`     | `wrangler deploy` (prefer `/deploy`, which checks first)                                                                    |
-| `npm run cf-typegen` | Regenerate `worker-configuration.d.ts` after binding changes (move `.dev.vars` aside first so secrets aren't typed as vars) |
-| `npx wrangler d1 migrations apply jarvis --local` (or `--remote`) | Apply D1 migrations in `migrations/` |
+| Command                                                           | Purpose                                                                                                                     |
+| ----------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `npm run dev`                                                     | Local server at `http://localhost:8787/mcp`                                                                                 |
+| `npm test`                                                        | Vitest in the Workers runtime                                                                                               |
+| `npm run test:sandbox`                                            | Plaid Sandbox end-to-end tests (real Sandbox keys from `.dev.vars`)                                                         |
+| `npm run test:hosted-link`                                        | Interactive: sends a Sandbox Hosted Link to Telegram and waits for you to finish it                                         |
+| `npm run type-check`                                              | TypeScript for `src/` and `test/`                                                                                           |
+| `npm run lint`                                                    | oxlint                                                                                                                      |
+| `npm run format`                                                  | oxfmt, on every file                                                                                                        |
+| `npm run deploy`                                                  | `wrangler deploy` (prefer `/deploy`, which checks first)                                                                    |
+| `npm run cf-typegen`                                              | Regenerate `worker-configuration.d.ts` after binding changes (move `.dev.vars` aside first so secrets aren't typed as vars) |
+| `npx wrangler d1 migrations apply jarvis --local` (or `--remote`) | Apply D1 migrations in `migrations/`                                                                                        |
 
 Test new tools locally with MCP Inspector before deploying: `npx @modelcontextprotocol/inspector@latest`, then Streamable HTTP and `http://localhost:8787/mcp`. Connecting opens Jarvis's consent page, then Google sign-in (`.dev.vars` needs the Google secrets and `MCP_RESOURCE=http://localhost:8787/mcp`).
 

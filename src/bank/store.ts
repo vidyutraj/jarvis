@@ -2,7 +2,12 @@ import type { PlaidAccount } from "../lib/plaid";
 import { decryptSecret, encryptSecret } from "../lib/secret-box";
 
 /** Inserts or updates an account with Plaid's cached balances, keeping the row's identity. */
-export function accountUpsert(db: D1Database, itemId: string, a: PlaidAccount, now = new Date()): D1PreparedStatement {
+export function accountUpsert(
+	db: D1Database,
+	itemId: string,
+	a: PlaidAccount,
+	now = new Date(),
+): D1PreparedStatement {
 	return db
 		.prepare(
 			`INSERT INTO bank_accounts (account_id, item_id, persistent_account_id, name, official_name, mask, type, subtype,
@@ -71,11 +76,16 @@ export interface LinkSessionRow {
 type SecretEnv = Pick<Env, "JARVIS_SECRET_KEY">;
 
 export function getItem(db: D1Database, itemId: string): Promise<BankItemRow | null> {
-	return db.prepare("SELECT * FROM bank_items WHERE item_id = ?").bind(itemId).first<BankItemRow>();
+	return db
+		.prepare("SELECT * FROM bank_items WHERE item_id = ?")
+		.bind(itemId)
+		.first<BankItemRow>();
 }
 
 export async function listItems(db: D1Database): Promise<BankItemRow[]> {
-	const { results } = await db.prepare("SELECT * FROM bank_items ORDER BY created_at").all<BankItemRow>();
+	const { results } = await db
+		.prepare("SELECT * FROM bank_items ORDER BY created_at")
+		.all<BankItemRow>();
 	return results;
 }
 
@@ -108,7 +118,10 @@ export async function setItemStatus(
 		.bind(itemId)
 		.first<{ status: ItemStatus }>();
 	if (!before) return null;
-	await db.prepare("UPDATE bank_items SET status = ? WHERE item_id = ?").bind(status, itemId).run();
+	await db
+		.prepare("UPDATE bank_items SET status = ? WHERE item_id = ?")
+		.bind(status, itemId)
+		.run();
 	return before.status;
 }
 
@@ -116,7 +129,9 @@ export async function setItemStatus(
 export async function revokeItem(db: D1Database, itemId: string): Promise<ItemStatus | null> {
 	const previous = await setItemStatus(db, itemId, "revoked");
 	await db
-		.prepare("UPDATE bank_items SET access_token_enc = '', sync_run_id = NULL WHERE item_id = ?")
+		.prepare(
+			"UPDATE bank_items SET access_token_enc = '', sync_run_id = NULL WHERE item_id = ?",
+		)
 		.bind(itemId)
 		.run();
 	return previous;

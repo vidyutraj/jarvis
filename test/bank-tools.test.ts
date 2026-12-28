@@ -6,7 +6,15 @@ import { connectBankTool } from "../src/tools/connect-bank";
 import { spendingTool } from "../src/tools/spending";
 import { spendingPageTool } from "../src/tools/spending-page";
 import { expectSpeakable, jsonResponse, resultText, testAuth } from "./helpers";
-import { bankEnv, mockApis, plaidError, resetBankTables, seedItem, seedTransactions, tx } from "./bank-helpers";
+import {
+	bankEnv,
+	mockApis,
+	plaidError,
+	resetBankTables,
+	seedItem,
+	seedTransactions,
+	tx,
+} from "./bank-helpers";
 
 function context(overrides: Partial<Env> = {}) {
 	const { env: e, sent } = bankEnv({ TIME_ZONE: "America/New_York", ...overrides });
@@ -53,10 +61,15 @@ describe("jarvis_connect_bank", () => {
 		// The URL goes to Telegram, escaped for HTML.
 		expect(api.telegram[0]).toContain('href="https://secure.plaid.com/hl/abc?x=1&amp;y=2"');
 		// The session is stored so the hourly check can finish it; the link token only encrypted.
-		const row = await env.DB.prepare("SELECT * FROM bank_link_sessions").first<{ link_token_enc: string; item_id: string | null }>();
+		const row = await env.DB.prepare("SELECT * FROM bank_link_sessions").first<{
+			link_token_enc: string;
+			item_id: string | null;
+		}>();
 		expect(row?.item_id).toBeNull();
 		expect(row?.link_token_enc).not.toContain("link-sandbox-new");
-		expect(await decryptSecret(env.JARVIS_SECRET_KEY, "plaid-link-token", row!.link_token_enc)).toBe("link-sandbox-new");
+		expect(
+			await decryptSecret(env.JARVIS_SECRET_KEY, "plaid-link-token", row!.link_token_enc),
+		).toBe("link-sandbox-new");
 	});
 
 	it("leaves out the webhook when the Worker URL isn't https (local dev)", async () => {
@@ -71,12 +84,19 @@ describe("jarvis_connect_bank", () => {
 		const api = mockApis({});
 		const { ctx } = context();
 		const result = await connectBankTool.handler({ mode: "new", bank: "p.n.c." }, ctx);
-		expect(resultText(result)).toBe("PNC is already connected. If it's not working, ask me to reconnect it.");
+		expect(resultText(result)).toBe(
+			"PNC is already connected. If it's not working, ask me to reconnect it.",
+		);
 		expect(api.calls).toHaveLength(0);
 	});
 
 	it("reconnect uses update mode: the existing access token and no products", async () => {
-		await seedItem({ name: "Barclays - Cards", institutionId: "ins_barclays", status: "login_required", accessToken: "access-barclays" });
+		await seedItem({
+			name: "Barclays - Cards",
+			institutionId: "ins_barclays",
+			status: "login_required",
+			accessToken: "access-barclays",
+		});
 		const api = mockApis({ "/link/token/create": hostedLink });
 		const { ctx } = context();
 		const result = await connectBankTool.handler({ mode: "reconnect", bank: "barclays" }, ctx);
@@ -95,8 +115,13 @@ describe("jarvis_connect_bank", () => {
 		expect(refused.isError).toBe(true);
 		expectSpeakable(refused);
 
-		const missing = await connectBankTool.handler({ mode: "new" }, context({ PLAID_SECRET: "" }).ctx);
-		expect(resultText(missing)).toBe("The bank connection isn't set up yet, so I couldn't start it.");
+		const missing = await connectBankTool.handler(
+			{ mode: "new" },
+			context({ PLAID_SECRET: "" }).ctx,
+		);
+		expect(resultText(missing)).toBe(
+			"The bank connection isn't set up yet, so I couldn't start it.",
+		);
 	});
 });
 
@@ -110,12 +135,32 @@ describe("jarvis_spending", () => {
 			tx("food-1", { amount: 40, date: "2026-10-03" }),
 			tx("food-2", { amount: 25.5, date: "2026-10-20" }),
 			tx("food-refund", { amount: -5.5, date: "2026-10-21" }),
-			tx("flight", { amount: 300, date: "2026-10-09", personal_finance_category: { primary: "TRAVEL", confidence_level: "VERY_HIGH" } }),
+			tx("flight", {
+				amount: 300,
+				date: "2026-10-09",
+				personal_finance_category: { primary: "TRAVEL", confidence_level: "VERY_HIGH" },
+			}),
 			// Not spending: the card payment from checking and its credit on the card, a paycheck, a transfer.
-			tx("card-payment", { amount: 500, date: "2026-10-25", personal_finance_category: { primary: "LOAN_PAYMENTS", confidence_level: "HIGH" } }),
-			tx("card-credit", { amount: -500, date: "2026-10-26", personal_finance_category: { primary: "TRANSFER_IN", confidence_level: "HIGH" } }),
-			tx("paycheck", { amount: -2000, date: "2026-10-15", personal_finance_category: { primary: "INCOME", confidence_level: "HIGH" } }),
-			tx("guess", { amount: 12, date: "2026-10-11", personal_finance_category: { primary: "ENTERTAINMENT", confidence_level: "LOW" } }),
+			tx("card-payment", {
+				amount: 500,
+				date: "2026-10-25",
+				personal_finance_category: { primary: "LOAN_PAYMENTS", confidence_level: "HIGH" },
+			}),
+			tx("card-credit", {
+				amount: -500,
+				date: "2026-10-26",
+				personal_finance_category: { primary: "TRANSFER_IN", confidence_level: "HIGH" },
+			}),
+			tx("paycheck", {
+				amount: -2000,
+				date: "2026-10-15",
+				personal_finance_category: { primary: "INCOME", confidence_level: "HIGH" },
+			}),
+			tx("guess", {
+				amount: 12,
+				date: "2026-10-11",
+				personal_finance_category: { primary: "ENTERTAINMENT", confidence_level: "LOW" },
+			}),
 			tx("september", { amount: 99, date: "2026-09-30" }),
 		]);
 	}
@@ -130,8 +175,13 @@ describe("jarvis_spending", () => {
 
 	it("answers for one category, with refunds netted", async () => {
 		await seedOctober();
-		const result = await spendingTool.handler({ from_month: "2026-10", category: "FOOD_AND_DRINK" }, context().ctx);
-		expect(resultText(result)).toBe("Food and drink in October 2026: $60 across 3 transactions.");
+		const result = await spendingTool.handler(
+			{ from_month: "2026-10", category: "FOOD_AND_DRINK" },
+			context().ctx,
+		);
+		expect(resultText(result)).toBe(
+			"Food and drink in October 2026: $60 across 3 transactions.",
+		);
 		expectSpeakable(result);
 	});
 
@@ -166,28 +216,45 @@ describe("spending page", () => {
 	});
 
 	it("serves the shell with a strict CSP, and data only for a valid token", async () => {
-		const shell = (await handleSpendingRoute(new Request("https://jarvis.test/spending"), env))!;
+		const shell = (await handleSpendingRoute(
+			new Request("https://jarvis.test/spending"),
+			env,
+		))!;
 		expect(shell.status).toBe(200);
 		expect(shell.headers.get("Content-Security-Policy")).toContain("script-src 'self'");
 		expect(await shell.text()).not.toContain("<script>");
 
 		const post = (auth?: string) =>
 			handleSpendingRoute(
-				new Request("https://jarvis.test/spending/data", { method: "POST", headers: auth ? { Authorization: auth } : {} }),
+				new Request("https://jarvis.test/spending/data", {
+					method: "POST",
+					headers: auth ? { Authorization: auth } : {},
+				}),
 				env,
 			);
 		expect((await post())!.status).toBe(401);
 		expect((await post("Bearer 123.abcdefghijklmnopqrstuvwxyz"))!.status).toBe(401);
 
-		const expired = await signPageToken(env.JARVIS_SECRET_KEY, Math.floor(Date.now() / 1000) - 1);
+		const expired = await signPageToken(
+			env.JARVIS_SECRET_KEY,
+			Math.floor(Date.now() / 1000) - 1,
+		);
 		expect((await post(`Bearer ${expired}`))!.status).toBe(401);
 
 		await seedItem();
-		await seedTransactions("item-1", [tx("t1", { amount: 20, date: new Date().toISOString().slice(0, 10) })]);
-		const valid = await signPageToken(env.JARVIS_SECRET_KEY, Math.floor(Date.now() / 1000) + 60);
+		await seedTransactions("item-1", [
+			tx("t1", { amount: 20, date: new Date().toISOString().slice(0, 10) }),
+		]);
+		const valid = await signPageToken(
+			env.JARVIS_SECRET_KEY,
+			Math.floor(Date.now() / 1000) + 60,
+		);
 		const response = (await post(`Bearer ${valid}`))!;
 		expect(response.status).toBe(200);
-		const data = (await response.json()) as { months: string[]; categories: { label: string }[] };
+		const data = (await response.json()) as {
+			months: string[];
+			categories: { label: string }[];
+		};
 		expect(data.months).toHaveLength(24);
 		expect(data.categories[0]?.label).toBe("Food and drink");
 	});

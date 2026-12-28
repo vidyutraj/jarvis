@@ -59,12 +59,20 @@ const STAGED_COLUMNS = [
 	"check_number",
 ] as const;
 const GUARD_PARAMS = 3;
-const GUARD = "EXISTS (SELECT 1 FROM bank_items WHERE item_id = ? AND sync_run_id = ? AND sync_step = ?)";
+const GUARD =
+	"EXISTS (SELECT 1 FROM bank_items WHERE item_id = ? AND sync_run_id = ? AND sync_step = ?)";
 const SYNCABLE_STATUSES = "('ok', 'pending_disconnect')";
 
 type SyncEnv = Pick<
 	Env,
-	"DB" | "BANK_JOBS" | "JARVIS_SECRET_KEY" | "PLAID_CLIENT_ID" | "PLAID_SECRET" | "PLAID_ENV" | "TELEGRAM_BOT_TOKEN" | "TELEGRAM_CHAT_ID"
+	| "DB"
+	| "BANK_JOBS"
+	| "JARVIS_SECRET_KEY"
+	| "PLAID_CLIENT_ID"
+	| "PLAID_SECRET"
+	| "PLAID_ENV"
+	| "TELEGRAM_BOT_TOKEN"
+	| "TELEGRAM_CHAT_ID"
 >;
 
 /** Starts a sync run, or flags the running one to go again once it commits. */
@@ -153,7 +161,13 @@ export async function syncPage(
 	}
 
 	const page = result.data;
-	const statements = stagePage(env.DB, itemId, guard, [...page.added, ...page.modified], page.removed);
+	const statements = stagePage(
+		env.DB,
+		itemId,
+		guard,
+		[...page.added, ...page.modified],
+		page.removed,
+	);
 
 	if (page.has_more) {
 		statements.push(
@@ -188,7 +202,9 @@ export async function syncPage(
 			RETURNING sync_again, historical_complete`,
 		).bind(page.next_cursor, now.toISOString(), historicalNow, itemId, ...guard),
 	);
-	const results = await env.DB.batch<{ sync_again: number; historical_complete: number }>(statements);
+	const results = await env.DB.batch<{ sync_again: number; historical_complete: number }>(
+		statements,
+	);
 	const committed = results[results.length - 1]?.results[0];
 	if (!committed) return; // lost the run to a newer one; nothing was applied
 
@@ -207,7 +223,12 @@ export async function syncPage(
 }
 
 /** Upserts the Item's accounts with Plaid's cached balances. Never throws. */
-async function refreshAccounts(env: SyncEnv, itemId: string, accessToken: string, now = new Date()): Promise<void> {
+async function refreshAccounts(
+	env: SyncEnv,
+	itemId: string,
+	accessToken: string,
+	now = new Date(),
+): Promise<void> {
 	const result = await getAccounts(env, accessToken);
 	if (!result.ok) return;
 	await env.DB.batch(result.data.accounts.map((a) => accountUpsert(env.DB, itemId, a, now)));
@@ -217,10 +238,12 @@ async function refreshAccounts(env: SyncEnv, itemId: string, accessToken: string
 async function endRun(db: D1Database, itemId: string, runId: string): Promise<void> {
 	await db.batch([
 		...clearStaging(db, itemId),
-		db.prepare(
-			`UPDATE bank_items SET sync_run_id = NULL, sync_start_cursor = NULL, sync_next_cursor = NULL,
+		db
+			.prepare(
+				`UPDATE bank_items SET sync_run_id = NULL, sync_start_cursor = NULL, sync_next_cursor = NULL,
 				sync_started_at = NULL WHERE item_id = ? AND sync_run_id = ?`,
-		).bind(itemId, runId),
+			)
+			.bind(itemId, runId),
 	]);
 }
 
@@ -278,7 +301,12 @@ function stagedRow(itemId: string, tx: PlaidTransaction): (string | number | nul
 function counterpartiesJson(tx: PlaidTransaction): string | null {
 	const list = (tx.counterparties ?? [])
 		.filter((c) => c?.name)
-		.map((c) => ({ name: c.name, type: c.type ?? null, website: c.website ?? null, confidence: c.confidence_level ?? null }));
+		.map((c) => ({
+			name: c.name,
+			type: c.type ?? null,
+			website: c.website ?? null,
+			confidence: c.confidence_level ?? null,
+		}));
 	return list.length > 0 ? JSON.stringify(list) : null;
 }
 
@@ -307,34 +335,42 @@ function stagePage(
 	const upsertIds = upserts.map((tx) => tx.transaction_id);
 	for (const ids of chunk(upsertIds, MAX_PARAMS - 1 - GUARD_PARAMS)) {
 		statements.push(
-			db.prepare(
-				`DELETE FROM bank_sync_removed WHERE item_id = ? AND transaction_id IN (${ids.map(() => "?").join(", ")}) AND ${GUARD}`,
-			).bind(itemId, ...ids, ...guard),
+			db
+				.prepare(
+					`DELETE FROM bank_sync_removed WHERE item_id = ? AND transaction_id IN (${ids.map(() => "?").join(", ")}) AND ${GUARD}`,
+				)
+				.bind(itemId, ...ids, ...guard),
 		);
 	}
 	for (const rows of chunk(upserts, rowsPerStatement)) {
 		statements.push(
-			db.prepare(
-				`INSERT OR REPLACE INTO bank_sync_staged (${columns})
+			db
+				.prepare(
+					`INSERT OR REPLACE INTO bank_sync_staged (${columns})
 				SELECT * FROM (VALUES ${rows.map(() => rowPlaceholder).join(", ")}) WHERE ${GUARD}`,
-			).bind(...rows.flatMap((tx) => stagedRow(itemId, tx)), ...guard),
+				)
+				.bind(...rows.flatMap((tx) => stagedRow(itemId, tx)), ...guard),
 		);
 	}
 
 	const removedIds = removed.map((r) => r.transaction_id);
 	for (const ids of chunk(removedIds, MAX_PARAMS - 1 - GUARD_PARAMS)) {
 		statements.push(
-			db.prepare(
-				`DELETE FROM bank_sync_staged WHERE item_id = ? AND transaction_id IN (${ids.map(() => "?").join(", ")}) AND ${GUARD}`,
-			).bind(itemId, ...ids, ...guard),
+			db
+				.prepare(
+					`DELETE FROM bank_sync_staged WHERE item_id = ? AND transaction_id IN (${ids.map(() => "?").join(", ")}) AND ${GUARD}`,
+				)
+				.bind(itemId, ...ids, ...guard),
 		);
 	}
 	for (const ids of chunk(removedIds, Math.floor((MAX_PARAMS - GUARD_PARAMS) / 2))) {
 		statements.push(
-			db.prepare(
-				`INSERT OR IGNORE INTO bank_sync_removed (item_id, transaction_id)
+			db
+				.prepare(
+					`INSERT OR IGNORE INTO bank_sync_removed (item_id, transaction_id)
 				SELECT * FROM (VALUES ${ids.map(() => "(?, ?)").join(", ")}) WHERE ${GUARD}`,
-			).bind(...ids.flatMap((id) => [itemId, id]), ...guard),
+				)
+				.bind(...ids.flatMap((id) => [itemId, id]), ...guard),
 		);
 	}
 	return statements;

@@ -50,7 +50,9 @@ export async function revokeAndNotify(env: EventEnv, itemId: string): Promise<vo
 export async function notifyHistoryImported(env: EventEnv, itemId: string): Promise<void> {
 	const item = await getItem(env.DB, itemId);
 	if (!item) return;
-	const row = await env.DB.prepare("SELECT COUNT(*) AS n FROM bank_transactions WHERE item_id = ?")
+	const row = await env.DB.prepare(
+		"SELECT COUNT(*) AS n FROM bank_transactions WHERE item_id = ?",
+	)
 		.bind(itemId)
 		.first<{ n: number }>();
 	await notify(

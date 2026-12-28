@@ -4,9 +4,26 @@ import { RetryLater, type BankJob } from "../src/bank/jobs";
 import { getItem } from "../src/bank/store";
 import { startSync, syncPage } from "../src/bank/sync";
 import { jsonResponse } from "./helpers";
-import { bankEnv, mockApis, plaidError, resetBankTables, seedItem, transactionIds, tx } from "./bank-helpers";
+import {
+	bankEnv,
+	mockApis,
+	plaidError,
+	resetBankTables,
+	seedItem,
+	transactionIds,
+	tx,
+} from "./bank-helpers";
 
-function page(added: ReturnType<typeof tx>[], options: { next: string; hasMore: boolean; removed?: string[]; modified?: ReturnType<typeof tx>[]; status?: string }) {
+function page(
+	added: ReturnType<typeof tx>[],
+	options: {
+		next: string;
+		hasMore: boolean;
+		removed?: string[];
+		modified?: ReturnType<typeof tx>[];
+		status?: string;
+	},
+) {
 	return () =>
 		jsonResponse({
 			added,
@@ -58,12 +75,20 @@ describe("paged transactions sync", () => {
 		await drain(e, sent);
 		expect(await transactionIds()).toEqual(["t1", "t2", "t3"]);
 		const item = await getItem(env.DB, "item-1");
-		expect(item).toMatchObject({ sync_cursor: "c2", sync_run_id: null, historical_complete: 1 });
+		expect(item).toMatchObject({
+			sync_cursor: "c2",
+			sync_run_id: null,
+			historical_complete: 1,
+		});
 
 		// First call omits the cursor; the next one uses the page's next_cursor. Count is set; PFC pinned to v2.
 		const bodies = api.calls.map((c) => c.body);
 		expect(bodies[0]).not.toHaveProperty("cursor");
-		expect(bodies[0]).toMatchObject({ access_token: "access-sandbox-1", count: 250, options: { personal_finance_category_version: "v2" } });
+		expect(bodies[0]).toMatchObject({
+			access_token: "access-sandbox-1",
+			count: 250,
+			options: { personal_finance_category_version: "v2" },
+		});
 		expect(bodies[1]).toMatchObject({ cursor: "c1" });
 		// Owner told when the history import finishes.
 		expect(api.telegram.some((t) => t.includes("3 transactions"))).toBe(true);
@@ -74,7 +99,10 @@ describe("paged transactions sync", () => {
 		const { env: e, sent } = bankEnv();
 		mockApis({
 			"/transactions/sync": [
-				page([tx("pending-1", { pending: true }), tx("keep", { amount: 5 })], { next: "c1", hasMore: false }),
+				page([tx("pending-1", { pending: true }), tx("keep", { amount: 5 })], {
+					next: "c1",
+					hasMore: false,
+				}),
 				// Next update: pending removed, posted added (different page), keep modified.
 				page([], { next: "c2", hasMore: true, removed: ["pending-1"] }),
 				page([tx("posted-1", { pending_transaction_id: "pending-1" })], {
@@ -92,19 +120,27 @@ describe("paged transactions sync", () => {
 		sent.push({ kind: "sync_start", itemId: "item-1" });
 		await drain(e, sent);
 		expect(await transactionIds()).toEqual(["keep", "posted-1"]);
-		const keep = await env.DB.prepare("SELECT amount FROM bank_transactions WHERE transaction_id = 'keep'").first<{ amount: number }>();
+		const keep = await env.DB.prepare(
+			"SELECT amount FROM bank_transactions WHERE transaction_id = 'keep'",
+		).first<{ amount: number }>();
 		expect(keep?.amount).toBe(7);
 		expect((await getItem(env.DB, "item-1"))?.sync_cursor).toBe("c3");
 	});
 
 	it("restarts from the run's starting cursor on a mutation during pagination", async () => {
 		await seedItem();
-		await env.DB.prepare("UPDATE bank_items SET sync_cursor = 'start' WHERE item_id = 'item-1'").run();
+		await env.DB.prepare(
+			"UPDATE bank_items SET sync_cursor = 'start' WHERE item_id = 'item-1'",
+		).run();
 		const { env: e, sent } = bankEnv();
 		const api = mockApis({
 			"/transactions/sync": [
 				page([tx("stale")], { next: "c1", hasMore: true }),
-				() => plaidError("TRANSACTIONS_ERROR", "TRANSACTIONS_SYNC_MUTATION_DURING_PAGINATION"),
+				() =>
+					plaidError(
+						"TRANSACTIONS_ERROR",
+						"TRANSACTIONS_SYNC_MUTATION_DURING_PAGINATION",
+					),
 				page([tx("fresh")], { next: "c9", hasMore: false }),
 			],
 		});
@@ -123,7 +159,10 @@ describe("paged transactions sync", () => {
 		await seedItem({ historical: false });
 		const { env: e, sent } = bankEnv();
 		const api = mockApis({
-			"/transactions/sync": [page([], { next: "c1", hasMore: false }), page([tx("t1")], { next: "c2", hasMore: false })],
+			"/transactions/sync": [
+				page([], { next: "c1", hasMore: false }),
+				page([tx("t1")], { next: "c2", hasMore: false }),
+			],
 		});
 
 		sent.push({ kind: "sync_start", itemId: "item-1" });
@@ -140,7 +179,9 @@ describe("paged transactions sync", () => {
 	it("ignores duplicate or stale page deliveries", async () => {
 		await seedItem();
 		const { env: e, sent } = bankEnv();
-		const api = mockApis({ "/transactions/sync": [page([tx("t1")], { next: "c1", hasMore: false })] });
+		const api = mockApis({
+			"/transactions/sync": [page([tx("t1")], { next: "c1", hasMore: false })],
+		});
 
 		await startSync(e, "item-1");
 		const job = sent.shift() as Extract<BankJob, { kind: "sync_page" }>;
@@ -168,7 +209,9 @@ describe("paged transactions sync", () => {
 	it("marks the bank as needing a sign-in on ITEM_LOGIN_REQUIRED and tells the owner once", async () => {
 		await seedItem();
 		const { env: e, sent } = bankEnv();
-		const api = mockApis({ "/transactions/sync": [() => plaidError("ITEM_ERROR", "ITEM_LOGIN_REQUIRED")] });
+		const api = mockApis({
+			"/transactions/sync": [() => plaidError("ITEM_ERROR", "ITEM_LOGIN_REQUIRED")],
+		});
 
 		sent.push({ kind: "sync_start", itemId: "item-1" });
 		await drain(e, sent);
@@ -185,11 +228,15 @@ describe("paged transactions sync", () => {
 	it("asks the Queue to retry on transient failures, keeping the run", async () => {
 		await seedItem();
 		const { env: e, sent } = bankEnv();
-		mockApis({ "/transactions/sync": [() => plaidError("INSTITUTION_ERROR", "INSTITUTION_DOWN")] });
+		mockApis({
+			"/transactions/sync": [() => plaidError("INSTITUTION_ERROR", "INSTITUTION_DOWN")],
+		});
 
 		await startSync(e, "item-1");
 		const job = sent.shift() as Extract<BankJob, { kind: "sync_page" }>;
-		await expect(syncPage(e, job.itemId, job.runId, job.step)).rejects.toBeInstanceOf(RetryLater);
+		await expect(syncPage(e, job.itemId, job.runId, job.step)).rejects.toBeInstanceOf(
+			RetryLater,
+		);
 		expect((await getItem(env.DB, "item-1"))?.sync_run_id).toBe(job.runId);
 	});
 
@@ -203,13 +250,18 @@ describe("paged transactions sync", () => {
 
 		sent.push({ kind: "sync_start", itemId: "item-1" });
 		await drain(e, sent);
-		expect(await getItem(env.DB, "item-1")).toMatchObject({ status: "revoked", access_token_enc: "" });
+		expect(await getItem(env.DB, "item-1")).toMatchObject({
+			status: "revoked",
+			access_token_enc: "",
+		});
 		expect(await transactionIds()).toEqual(["old"]);
 	});
 
 	it("stores no access token in plain text", async () => {
 		await seedItem({ accessToken: "access-sandbox-secret" });
-		const row = await env.DB.prepare("SELECT * FROM bank_items").first<Record<string, unknown>>();
+		const row = await env.DB.prepare("SELECT * FROM bank_items").first<
+			Record<string, unknown>
+		>();
 		expect(JSON.stringify(row)).not.toContain("access-sandbox-secret");
 	});
 });

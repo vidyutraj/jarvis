@@ -21,15 +21,15 @@ Built as a feature of Jarvis rather than a separate app, at the owner's request.
 
 ## Human tasks
 
-| Task                                                          | State                                                                                             |
-| ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| Sandbox keys in `.dev.vars`, added by the owner (GUIDE-021)   | verified: Sandbox requests succeed                                                                |
-| Production secrets set with `wrangler secret put`             | reported_done: production connections work                                                        |
-| Production access, with Transactions enabled                  | verified in the Plaid dashboard, 2026-12-27                                                       |
-| Company profile, latest Plaid MSA and Link customization | verified 2026-12-27: the default customization exists, and production connections that need the MSA work. If a bank is ever missing from Link without an error, check here first (OAUTH-008, PITFALL-002) |
-| Bank sign-in through Hosted Link                              | reported_done by the owner                                                                        |
-| Redirect URI                                                  | not_applicable: Hosted Link handles the OAuth redirect, tested with Platypus OAuth Bank           |
-| Dashboard webhooks                                            | not_applicable: the webhook URL is set on each Link token (TASK-003)                              |
+| Task                                                        | State                                                                                                                                                                                                     |
+| ----------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Sandbox keys in `.dev.vars`, added by the owner (GUIDE-021) | verified: Sandbox requests succeed                                                                                                                                                                        |
+| Production secrets set with `wrangler secret put`           | reported_done: production connections work                                                                                                                                                                |
+| Production access, with Transactions enabled                | verified in the Plaid dashboard, 2026-12-27                                                                                                                                                               |
+| Company profile, latest Plaid MSA and Link customization    | verified 2026-12-27: the default customization exists, and production connections that need the MSA work. If a bank is ever missing from Link without an error, check here first (OAUTH-008, PITFALL-002) |
+| Bank sign-in through Hosted Link                            | reported_done by the owner                                                                                                                                                                                |
+| Redirect URI                                                | not_applicable: Hosted Link handles the OAuth redirect, tested with Platypus OAuth Bank                                                                                                                   |
+| Dashboard webhooks                                          | not_applicable: the webhook URL is set on each Link token (TASK-003)                                                                                                                                      |
 
 The Free Trial allows 10 connections, and linking the same bank again uses another one. That's why the connect tool refuses duplicates (ITEM-001, ITEM-011).
 

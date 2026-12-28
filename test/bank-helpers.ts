@@ -46,7 +46,8 @@ export function mockApis(routes: Record<string, PlaidHandler | PlaidHandler[]>) 
 		}
 		calls.push({ path: url.pathname, body, headers: new Headers(init?.headers) });
 		const route = routes[url.pathname];
-		if (!route) return jsonResponse({ error_type: "INVALID_REQUEST", error_code: "NOT_MOCKED" }, 400);
+		if (!route)
+			return jsonResponse({ error_type: "INVALID_REQUEST", error_code: "NOT_MOCKED" }, 400);
 		if (Array.isArray(route)) {
 			const n = counters.get(url.pathname) ?? 0;
 			counters.set(url.pathname, n + 1);
@@ -58,7 +59,10 @@ export function mockApis(routes: Record<string, PlaidHandler | PlaidHandler[]>) 
 }
 
 export function plaidError(errorType: string, errorCode: string, status = 400): Response {
-	return jsonResponse({ error_type: errorType, error_code: errorCode, request_id: "req-err" }, status);
+	return jsonResponse(
+		{ error_type: errorType, error_code: errorCode, request_id: "req-err" },
+		status,
+	);
 }
 
 export function tx(id: string, overrides: Partial<PlaidTransaction> = {}): PlaidTransaction {
@@ -71,7 +75,11 @@ export function tx(id: string, overrides: Partial<PlaidTransaction> = {}): Plaid
 		name: `Purchase ${id}`,
 		merchant_name: null,
 		pending: false,
-		personal_finance_category: { primary: "FOOD_AND_DRINK", detailed: "FOOD_AND_DRINK_RESTAURANT", confidence_level: "HIGH" },
+		personal_finance_category: {
+			primary: "FOOD_AND_DRINK",
+			detailed: "FOOD_AND_DRINK_RESTAURANT",
+			confidence_level: "HIGH",
+		},
 		payment_channel: "in store",
 		...overrides,
 	};
@@ -128,9 +136,14 @@ export async function seedTransactions(itemId: string, rows: PlaidTransaction[])
 /** Storage may persist between tests in a file, so start each test empty. */
 export async function resetBankTables(): Promise<void> {
 	await env.DB.batch(
-		["bank_transactions", "bank_accounts", "bank_sync_staged", "bank_sync_removed", "bank_link_sessions", "bank_items"].map(
-			(table) => env.DB.prepare(`DELETE FROM ${table}`),
-		),
+		[
+			"bank_transactions",
+			"bank_accounts",
+			"bank_sync_staged",
+			"bank_sync_removed",
+			"bank_link_sessions",
+			"bank_items",
+		].map((table) => env.DB.prepare(`DELETE FROM ${table}`)),
 	);
 }
 
